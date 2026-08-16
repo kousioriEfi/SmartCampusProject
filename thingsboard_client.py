@@ -8,7 +8,7 @@ TB_HOST = os.getenv("TB_HOST")
 TB_USERNAME = os.getenv("TB_USERNAME")
 TB_PASSWORD = os.getenv("TB_PASSWORD")
 
-async def get_tb_token() -> str:
+async def get_thingsboard_token() -> str:
     async with httpx.AsyncClient() as client:
         response = await client.post(
             f"{TB_HOST}/api/auth/login",

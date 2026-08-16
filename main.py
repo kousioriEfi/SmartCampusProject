@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from thingsboard_client import get_tb_token
+from thingsboard_client import get_thingsboard_token
 
 app = FastAPI()
 
@@ -9,5 +9,5 @@ def home():
 
 @app.get("/tb-auth-test")
 async def tb_auth_test():
-    token = await get_tb_token()
+    token = await get_thingsboard_token()
     return {"status": "ok", "token_preview": token[:15] + "..." }
