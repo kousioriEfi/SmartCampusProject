@@ -16,9 +16,7 @@ async def get_thingsboard_token() -> str:
             json={"username": TB_USERNAME, "password": TB_PASSWORD},
         )
         response.raise_for_status()
-        return response.json()["token"]
-
-
+        return response.json()["token"]    
 async def get_latest_telemetry(device_id: str, keys: str) -> dict:
     token = await get_thingsboard_token()
     end_ts = int(time.time() * 1000)  # Current time in milliseconds
@@ -38,4 +36,3 @@ async def get_latest_telemetry(device_id: str, keys: str) -> dict:
         )
         response.raise_for_status()
         return response.json()
-    

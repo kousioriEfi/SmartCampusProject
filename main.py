@@ -12,7 +12,7 @@ async def tb_auth_test():
     token = await get_thingsboard_token()
     return {"status": "ok", "token_preview": token[:15] + "..." }
 
-@app.get("/desk-1-occupancy")
-async def desk_1_occupancy():
-    data = await get_latest_telemetry("07cb21b0-0244-11f0-ab2a-1bdcb487461d", "occupancy")
+@app.get("/desk-occupancy/{device_id}")
+async def desk_occupancy(device_id: str):
+    data = await get_latest_telemetry(device_id, "occupancy")
     return data
