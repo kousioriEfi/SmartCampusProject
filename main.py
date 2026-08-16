@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from thingsboard_client import get_thingsboard_token, get_latest_telemetry
+from thingsboard_client import get_thingsboard_token, get_latest_telemetry, get_all_desks_occupancy
 
 app = FastAPI()
 
@@ -16,3 +16,7 @@ async def tb_auth_test():
 async def desk_occupancy(device_id: str):
     data = await get_latest_telemetry(device_id, "occupancy")
     return data
+
+@app.get("/lab-desks-occupancy")
+async def lab_desks_occupancy():
+    return await get_all_desks_occupancy()

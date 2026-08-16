@@ -8,6 +8,7 @@ load_dotenv()
 TB_HOST = os.getenv("TB_HOST")
 TB_USERNAME = os.getenv("TB_USERNAME")
 TB_PASSWORD = os.getenv("TB_PASSWORD")
+LAB_GROUP_ID = "23a17480-25d9-11f0-a6f6-451660aa424d"
 
 async def get_thingsboard_token() -> str:
     async with httpx.AsyncClient() as client:
@@ -17,7 +18,9 @@ async def get_thingsboard_token() -> str:
         )
         response.raise_for_status()
         return response.json()["token"]    
+    
 async def get_latest_telemetry(device_id: str, keys: str) -> dict:
+
     token = await get_thingsboard_token()
     end_ts = int(time.time() * 1000)  # Current time in milliseconds
     start_ts = end_ts - 24 * 60 * 60 * 1000  # 24 hours ago in milliseconds
@@ -36,3 +39,31 @@ async def get_latest_telemetry(device_id: str, keys: str) -> dict:
         )
         response.raise_for_status()
         return response.json()
+
+async def get_group_devices(entity_group_id: str) -> list:
+    token = await get_thingsboard_token()
+    async with httpx.AsyncClient() as client:
+        response = await client.get(
+            f"{TB_HOST}/api/entityGroup/{entity_group_id}/entities",
+            params={"pageSize": 100, "page": 0},
+            headers={"X-Authorization": f"Bearer {token}"},
+        )
+        response.raise_for_status()
+        return response.json()["data"]
+
+async def get_all_desks_occupancy() -> list:
+    devices = await get_group_devices(LAB_GROUP_ID)
+    desk_devices = [d for d in devices if "Desk" in d["label"]]
+
+    results = []
+    for device in desk_devices:
+        device_id = device["id"]["id"]
+        telemetry = await get_latest_telemetry(device_id, "occupancy")
+        occupancy_data = telemetry.get("occupancy")
+        if occupancy_data:
+            value = occupancy_data[0]["value"]
+        else:
+            value = None
+        results.append({"label": device["label"], "occupancy": value})
+        
+    return results
