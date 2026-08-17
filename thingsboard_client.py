@@ -3,16 +3,16 @@ import httpx
 from dotenv import load_dotenv
 import time
 
-load_dotenv()
+load_dotenv() # Load environment variables from .env file
 
 TB_HOST = os.getenv("TB_HOST")
 TB_USERNAME = os.getenv("TB_USERNAME")
 TB_PASSWORD = os.getenv("TB_PASSWORD")
-LAB_GROUP_ID = "23a17480-25d9-11f0-a6f6-451660aa424d" #
+LAB_GROUP_ID = "23a17480-25d9-11f0-a6f6-451660aa424d" # Lab group ID
 
 #get a ThingsBoard token for authentication
 async def get_thingsboard_token() -> str:
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with httpx.AsyncClient(timeout=30.0) as client: # Set a timeout of 30 seconds for the HTTP request
         response = await client.post(
             f"{TB_HOST}/api/auth/login",
             json={"username": TB_USERNAME, "password": TB_PASSWORD},
@@ -26,6 +26,8 @@ async def get_latest_telemetry(device_id: str, keys: str, token: str) -> dict:
     end_ts = int(time.time() * 1000)  # Current time in milliseconds
     start_ts = end_ts - 24 * 60 * 60 * 1000  # 24 hours ago in milliseconds
     async with httpx.AsyncClient(timeout=30.0) as client:
+
+        # Make a GET request to the ThingsBoard API to retrieve telemetry data for the specified device and keys
         response = await client.get(
             f"{TB_HOST}/api/plugins/telemetry/DEVICE/{device_id}/values/timeseries",
             params={
