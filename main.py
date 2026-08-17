@@ -14,7 +14,8 @@ async def tb_auth_test():
 
 @app.get("/desk-occupancy/{device_id}")
 async def desk_occupancy(device_id: str):
-    data = await get_latest_telemetry(device_id, "occupancy")
+    token = await get_thingsboard_token()
+    data = await get_latest_telemetry(device_id, "occupancy", token)
     return data
 
 @app.get("/lab-desks-occupancy")

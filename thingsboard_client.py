@@ -8,25 +8,24 @@ load_dotenv()
 TB_HOST = os.getenv("TB_HOST")
 TB_USERNAME = os.getenv("TB_USERNAME")
 TB_PASSWORD = os.getenv("TB_PASSWORD")
-LAB_GROUP_ID = "23a17480-25d9-11f0-a6f6-451660aa424d"
+LAB_GROUP_ID = "23a17480-25d9-11f0-a6f6-451660aa424d" #
 
 #get a ThingsBoard token for authentication
 async def get_thingsboard_token() -> str:
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=30.0) as client:
         response = await client.post(
             f"{TB_HOST}/api/auth/login",
             json={"username": TB_USERNAME, "password": TB_PASSWORD},
         )
         response.raise_for_status()
-        return response.json()["token"]    
+        return response.json()["token"]
 
 #get the latest telemetry data for a specific device and keys    
-async def get_latest_telemetry(device_id: str, keys: str) -> dict:
+async def get_latest_telemetry(device_id: str, keys: str, token: str) -> dict:
 
-    token = await get_thingsboard_token()
     end_ts = int(time.time() * 1000)  # Current time in milliseconds
     start_ts = end_ts - 24 * 60 * 60 * 1000  # 24 hours ago in milliseconds
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=30.0) as client:
         response = await client.get(
             f"{TB_HOST}/api/plugins/telemetry/DEVICE/{device_id}/values/timeseries",
             params={
@@ -34,7 +33,7 @@ async def get_latest_telemetry(device_id: str, keys: str) -> dict:
                 "startTs": start_ts,
                 "endTs": end_ts,
                 "limit": 1,
-                "orderBy": "DESC"
+                "orderBy": "DESC",
                 
             },
             headers={"X-Authorization": f"Bearer {token}"},      
@@ -43,9 +42,8 @@ async def get_latest_telemetry(device_id: str, keys: str) -> dict:
         return response.json()
 
 #get all devices in a specific entity group
-async def get_group_devices(entity_group_id: str) -> list:
-    token = await get_thingsboard_token()
-    async with httpx.AsyncClient() as client:
+async def get_group_devices(entity_group_id: str, token: str) -> list:
+    async with httpx.AsyncClient(timeout=30.0) as client:
         response = await client.get(
             f"{TB_HOST}/api/entityGroup/{entity_group_id}/entities",
             params={"pageSize": 100, "page": 0},
@@ -56,14 +54,14 @@ async def get_group_devices(entity_group_id: str) -> list:
 
 #get occupancy readings for all desk devices in the lab group
 async def get_all_desks_occupancy() -> list:
-
-    devices = await get_group_devices(LAB_GROUP_ID)
+    token = await get_thingsboard_token()
+    devices = await get_group_devices(LAB_GROUP_ID, token)
     desk_devices = [d for d in devices if "Desk" in d["label"]]
 
     results = []
     for device in desk_devices:
         device_id = device["id"]["id"]
-        telemetry = await get_latest_telemetry(device_id, "occupancy")
+        telemetry = await get_latest_telemetry(device_id, "occupancy", token)
         occupancy_data = telemetry.get("occupancy")
         if occupancy_data:
             value = occupancy_data[0]["value"]
@@ -74,8 +72,8 @@ async def get_all_desks_occupancy() -> list:
     return results
 
 #get indoor air quality readings for a specific device
-async def get_iaq_readings(device_id: str) -> dict: 
-    telemetry = await get_latest_telemetry(device_id, "temperature,humidity,co2")
+async def get_iaq_readings(device_id: str, token: str) -> dict:
+    telemetry = await get_latest_telemetry(device_id, "temperature,humidity,co2", token)
     readings = {}
     for key in ["temperature", "humidity", "co2"]:
         data = telemetry.get(key)
@@ -84,13 +82,14 @@ async def get_iaq_readings(device_id: str) -> dict:
 
 #get indoor air quality readings for all IAQ devices in the lab group
 async def get_all_iaq_readings() -> list:
-    devices = await get_group_devices(LAB_GROUP_ID)
+    token = await get_thingsboard_token()
+    devices = await get_group_devices(LAB_GROUP_ID, token)
     iaq_devices = [d for d in devices if "IAQ" in d["label"]]
 
     results = []
     for device in iaq_devices:
         device_id = device["id"]["id"]
-        readings = await get_iaq_readings(device_id)
+        readings = await get_iaq_readings(device_id, token)
         results.append({
             "label": device["label"],
             "temperature": readings["temperature"],
@@ -99,4 +98,3 @@ async def get_all_iaq_readings() -> list:
         })
 
     return results
-
