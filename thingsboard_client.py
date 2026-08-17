@@ -10,6 +10,7 @@ TB_USERNAME = os.getenv("TB_USERNAME")
 TB_PASSWORD = os.getenv("TB_PASSWORD")
 LAB_GROUP_ID = "23a17480-25d9-11f0-a6f6-451660aa424d"
 
+#get a ThingsBoard token for authentication
 async def get_thingsboard_token() -> str:
     async with httpx.AsyncClient() as client:
         response = await client.post(
@@ -18,7 +19,8 @@ async def get_thingsboard_token() -> str:
         )
         response.raise_for_status()
         return response.json()["token"]    
-    
+
+#get the latest telemetry data for a specific device and keys    
 async def get_latest_telemetry(device_id: str, keys: str) -> dict:
 
     token = await get_thingsboard_token()
@@ -40,6 +42,7 @@ async def get_latest_telemetry(device_id: str, keys: str) -> dict:
         response.raise_for_status()
         return response.json()
 
+#get all devices in a specific entity group
 async def get_group_devices(entity_group_id: str) -> list:
     token = await get_thingsboard_token()
     async with httpx.AsyncClient() as client:
@@ -51,7 +54,9 @@ async def get_group_devices(entity_group_id: str) -> list:
         response.raise_for_status()
         return response.json()["data"]
 
+#get occupancy readings for all desk devices in the lab group
 async def get_all_desks_occupancy() -> list:
+
     devices = await get_group_devices(LAB_GROUP_ID)
     desk_devices = [d for d in devices if "Desk" in d["label"]]
 
@@ -65,5 +70,33 @@ async def get_all_desks_occupancy() -> list:
         else:
             value = None
         results.append({"label": device["label"], "occupancy": value})
-        
+
     return results
+
+#get indoor air quality readings for a specific device
+async def get_iaq_readings(device_id: str) -> dict: 
+    telemetry = await get_latest_telemetry(device_id, "temperature,humidity,co2")
+    readings = {}
+    for key in ["temperature", "humidity", "co2"]:
+        data = telemetry.get(key)
+        readings[key] = data[0]["value"] if data else None
+    return readings
+
+#get indoor air quality readings for all IAQ devices in the lab group
+async def get_all_iaq_readings() -> list:
+    devices = await get_group_devices(LAB_GROUP_ID)
+    iaq_devices = [d for d in devices if "IAQ" in d["label"]]
+
+    results = []
+    for device in iaq_devices:
+        device_id = device["id"]["id"]
+        readings = await get_iaq_readings(device_id)
+        results.append({
+            "label": device["label"],
+            "temperature": readings["temperature"],
+            "humidity": readings["humidity"],
+            "co2": readings["co2"],
+        })
+
+    return results
+
