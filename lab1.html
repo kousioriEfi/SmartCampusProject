@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Αυτόματη προσαρμογή στο μέγεθος της οθόνης για κινητές συσκευές -->
+    <title>Εργαστήριο 4.9</title>
+    <style> 
+        body {
+            background-color: #6697e0;
+            color: white;
+        }
+        .section {
+            border: 1px solid white;
+            padding: 10px;
+            margin: 10px;
+        }
+        .desks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .desk {
+            width: 50px;
+            height: 50px;
+            background-color: gray;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 6px;
+        }
+        .available {background-color: green; }
+        .occupied {background-color: red; }
+
+
+    </style>
+</head> 
+
+<body>
+    <h1>Εργαστήριο 4.9</h1>
+    <div class="section">
+        <h2>Θέσεις Εργαστηρίου</h2>
+        <p>Στο εργαστήριο 4.9 υπάρχουν 32 θέσεις για την πραγματοποίηση των εργαστηριακών ασκήσεων.</p>
+        <p id="summary">Φόρτωση...</p>
+        
+       
+        <div class="desks" id="desks"></div>
+    </div> 
+    <div class="section">
+        <h2>Αισθητήρες</h2>
+        <ul>
+            <li>IAQ-1 - Ποιότητα αέρα (δεξιός τοίχος)</li>
+            <li>IAQ-2 - Ποιότητα αέρα (αριστερός τοίχος)</li>
+            <li>MC-1 - Πόρτα</li>
+            <li>MC-2 - Παράθυρο</li>
+            <li>MC-3 - Παράθυρο</li>
+            <li>MC-4 - Παράθυρο</li>
+        </ul>
+        <div class="iaqs" id="iaqs"></div>
+    </div>
+    <script>
+        const container = document.getElementById("desks");
+        for (let i=1; i<=32; i++) {
+            const desk = document.createElement("div");
+            desk.className = "desk";
+            desk.id = "F4_4.9-Desk-" + i;
+            desk.textContent = i;
+            container.appendChild(desk);     
+        }
+
+        const iaqContainer = document.getElementById("iaqs");
+        for (let i=1; i<=2; i++) {
+            const iaq = document.createElement("div");
+            iaq.className = "iaq";
+            iaq.id = "F4_4.9-IAQ-" + i;
+            iaq.textContent = "IAQ-" + i;
+            iaqContainer.appendChild(iaq);     
+        }
+      
+        async function loadDesks(){
+            const response = await fetch("/lab-desks-occupancy");
+            const data = await response.json();
+            for (const item of data) {
+                const desk = document.getElementById(item.label);
+                if (item.occupancy === "1") {
+                    desk.classList.remove("available");
+                    desk.classList.add("occupied");
+                }else if (item.occupancy === "0") {
+                    desk.classList.remove("occupied");
+                    desk.classList.add("available");
+                }
+            }
+            const occupiedCount = document.querySelectorAll(".occupied").length;
+            const availableCount = document.querySelectorAll(".available").length;
+            const summary = document.getElementById("summary");
+            summary.textContent = "Ελεύθερες: " + availableCount + " · Πιασμένες: " + occupiedCount;
+        }
+        async function loadIAQs(){
+            const response = await fetch("/lab-air-quality");
+            const data = await response.json();
+            for (const item of data) {
+                const iaq = document.getElementById(item.label);
+                iaq.textContent = item.label + ": " + item.temperature + "°C, " + item.humidity + "%, " + item.co2 + " ppm";
+            }
+        }
+        loadDesks();
+        setInterval(loadDesks, 10000);
+        loadIAQs();
+        setInterval(loadIAQs, 10000);
+      
+    </script>
+</body>
+</html>
