@@ -30,13 +30,13 @@
         }
         .available {background-color: green; }
         .occupied {background-color: red; }
-        
-        .iaqs {
+
+        .iaqs, .mc-status {
             display: flex;
             gap: 16px;
         }
 
-        .iaq {
+        .iaq, .mc {
             border: 1px solid white;
             border-radius: 6px;
             padding: 10px 20px;
@@ -52,6 +52,7 @@
     <h1>Εργαστήριο 4.9</h1>
     <div class="section">
         <h2>Θέσεις Εργαστηρίου</h2>
+        <p id="connection-status-desks"></p>
         <p>Στο εργαστήριο 4.9 υπάρχουν 32 θέσεις για την πραγματοποίηση των εργαστηριακών ασκήσεων.</p>
         <p id="summary">Φόρτωση...</p>
         
@@ -60,24 +61,32 @@
     </div> 
     <div class="section">
         <h2>Αισθητήρες</h2>
+        <p id="connection-status-iaqs"></p>
         <ul>
             <li>IAQ-1 - Ποιότητα αέρα (δεξιός τοίχος)</li>
             <li>IAQ-2 - Ποιότητα αέρα (αριστερός τοίχος)</li>
-            <li>MC-1 - Πόρτα</li>
-            <li>MC-2 - Παράθυρο</li>
-            <li>MC-3 - Παράθυρο</li>
-            <li>MC-4 - Παράθυρο</li>
         </ul>
         <div class="iaqs" id="iaqs"></div>
     </div>
+    <div class ="section"> 
+        <h2>Πόρτα & Παράθυρα</h2>
+        <p id="connection-status-mc"></p>
+        <ul>
+            <li>MC-1 · Πόρτα (κάτω δεξιά)</li>
+            <li>MC-2 · Παράθυρο (πάνω δεξιά)</li>
+            <li>MC-3 · Παράθυρο (πάνω, μέση)</li>
+            <li>MC-4 · Παράθυρο (πάνω αριστερά)</li>
+        </ul>
+        <div class="mc-status" id="mc-status"></div>
+    </div>
     <script>
-        const container = document.getElementById("desks");
+        const deskContainer = document.getElementById("desks");
         for (let i=1; i<=32; i++) {
             const desk = document.createElement("div");
             desk.className = "desk";
             desk.id = "F4_4.9-Desk-" + i;
             desk.textContent = i;
-            container.appendChild(desk);     
+            deskContainer.appendChild(desk);     
         }
 
         const iaqContainer = document.getElementById("iaqs");
@@ -85,47 +94,110 @@
             const iaq = document.createElement("div");
             iaq.className = "iaq";
             iaq.id = "F4_4.9-IAQ-" + i;
-            iaq.textContent = "IAQ-" + i;
+            iaq.innerHTML = "<h3>IAQ-" + i + "</h3><p>Χωρίς δεδομένα</p>";
             iaqContainer.appendChild(iaq);     
         }
+
+        const mcContainer = document.getElementById("mc-status");
+        for (let i=1; i<=4; i++) {
+            const mc = document.createElement("div");
+            mc.className = "mc";
+            mc.id = "F4_4.9-MC-" + i;
+            mc.innerHTML = "<h3>MC-" + i + "</h3><p>Χωρίς δεδομένα</p>";
+            mcContainer.appendChild(mc);     
+        }
+
       
         async function loadDesks(){
-            const response = await fetch("/lab-desks-occupancy");
-            const data = await response.json();
-            for (const item of data) {
-                const desk = document.getElementById(item.label);
-                if (item.occupancy === "1") {
-                    desk.classList.remove("available");
-                    desk.classList.add("occupied");
-                }else if (item.occupancy === "0") {
-                    desk.classList.remove("occupied");
-                    desk.classList.add("available");
+            try{
+                const response = await fetch("/lab-desks-occupancy");
+                const data = await response.json();
+                for (const item of data) {
+                    const desk = document.getElementById(item.label);
+                    if (!desk) {
+                        continue;
+                    }
+                    if (item.occupancy === "1") {
+                        desk.classList.remove("available");
+                        desk.classList.add("occupied");
+                    }else if (item.occupancy === "0") {
+                        desk.classList.remove("occupied");
+                        desk.classList.add("available");
+                    }
                 }
+                const occupiedCount = document.querySelectorAll(".occupied").length;
+                const availableCount = document.querySelectorAll(".available").length;
+                const summary = document.getElementById("summary");
+                summary.textContent = "Ελεύθερες: " + availableCount + " · Πιασμένες: " + occupiedCount;
+                const connectionStatus = document.getElementById("connection-status-desks");
+                connectionStatus.textContent = "";
+            } catch (error) {
+                const connectionStatus = document.getElementById("connection-status-desks");
+                connectionStatus.textContent = "⚠️ Δεν υπάρχει σύνδεση με τον διακομιστή. Τα δεδομένα θέσεων μπορεί να είναι παλιά.";
             }
-            const occupiedCount = document.querySelectorAll(".occupied").length;
-            const availableCount = document.querySelectorAll(".available").length;
-            const summary = document.getElementById("summary");
-            summary.textContent = "Ελεύθερες: " + availableCount + " · Πιασμένες: " + occupiedCount;
         }
+        
         async function loadIAQs(){
-            const response = await fetch("/lab-air-quality");
-            const data = await response.json();
-            for (const item of data) {
-                const iaq = document.getElementById(item.label);
-                let html = "<h3>" + item.label.replace("F4_4.9-", "") + "</h3>";
-                html += "<ul>";
-                html += "<li>Temperature: " + item.temperature + "°C</li>";
-                html += "<li>Humidity: " + item.humidity + "%</li>";
-                html += "<li>CO2: " + item.co2 + " ppm</li>";
-                html += "</ul>";
+            try {
+                const response = await fetch("/lab-air-quality");
+                const data = await response.json();
+                for (const item of data) {
+                    const iaq = document.getElementById(item.label);
+                    if (!iaq) {
+                        continue;
+                    }
+                    let html = "<h3>" + item.label.replace("F4_4.9-", "") + "</h3>";
+                    html += "<ul>";
+                    html += "<li>Temperature: " + (item.temperature ?? "—") + "°C</li>";
+                    html += "<li>Humidity: " + (item.humidity ?? "—") + "%</li>";
+                    html += "<li>CO2: " + (item.co2 ?? "—") + " ppm</li>";
+                    html += "</ul>";
 
-                iaq.innerHTML = html;
+                    iaq.innerHTML = html;
+                }
+                const connectionStatus = document.getElementById("connection-status-iaqs");
+                connectionStatus.textContent = "";
+            } catch (error) {
+                const connectionStatus = document.getElementById("connection-status-iaqs");
+                connectionStatus.textContent = "⚠️ Δεν υπάρχει σύνδεση με τον διακομιστή. Τα δεδομένα ποιότητας αέρα μπορεί να είναι παλιά.";
+            }
+        }    
+       
+        async function loadMCs(){
+            try {
+                const response = await fetch("/lab-magnet-status");
+                const data = await response.json();
+                for (const item of data) {
+                    const mc = document.getElementById(item.label);
+                    if (!mc) {
+                        continue;
+                    }
+
+                    let html = "<h3>" + item.label.replace("F4_4.9-", "") + "</h3>";
+                        if (item.magnet_status === "1") {
+                            html += "<p>Ανοιχτό</p>";
+                        } else if (item.magnet_status === "0") {
+                            html += "<p>Κλειστό</p>";
+                        }else {
+                            html += "<p>Χωρίς δεδομένα</p>";
+                        }
+                    mc.innerHTML = html;
+                }
+                const connectionStatus = document.getElementById("connection-status-mc");
+                connectionStatus.textContent = "";
+            }catch (error) {
+                const connectionStatus = document.getElementById("connection-status-mc");
+                connectionStatus.textContent = "⚠️ Δεν υπάρχει σύνδεση με τον διακομιστή. Τα δεδομένα πόρτας/παραθύρων μπορεί να είναι παλιά.";
             }
         }
+       
+    
         loadDesks();
         setInterval(loadDesks, 10000);
         loadIAQs();
         setInterval(loadIAQs, 10000);
+        loadMCs();
+        setInterval(loadMCs, 10000);
       
     </script>
 </body>

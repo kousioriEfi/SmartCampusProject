@@ -58,7 +58,7 @@ async def get_group_devices(entity_group_id: str, token: str) -> list:
 async def get_all_desks_occupancy() -> list:
     token = await get_thingsboard_token()
     devices = await get_group_devices(LAB_GROUP_ID, token)
-    desk_devices = [d for d in devices if "Desk" in d["label"]]
+    desk_devices = [d for d in devices if "Desk" in d.get("label", "")]
 
     results = []
     for device in desk_devices:
@@ -86,7 +86,7 @@ async def get_iaq_readings(device_id: str, token: str) -> dict:
 async def get_all_iaq_readings() -> list:
     token = await get_thingsboard_token()
     devices = await get_group_devices(LAB_GROUP_ID, token)
-    iaq_devices = [d for d in devices if "IAQ" in d["label"]]
+    iaq_devices = [d for d in devices if "IAQ" in d.get("label", "")]
 
     results = []
     for device in iaq_devices:
@@ -97,6 +97,32 @@ async def get_all_iaq_readings() -> list:
             "temperature": readings["temperature"],
             "humidity": readings["humidity"],
             "co2": readings["co2"],
+        })
+
+    return results
+
+#get magnet status readings for a specific device, i keep the loop to add more keys in the future
+async def get_mc_readings(device_id: str, token: str) -> dict:
+    telemetry = await get_latest_telemetry(device_id,"magnet_status", token)
+    readings = {}
+    for key in ["magnet_status"]:
+        data = telemetry.get(key)
+        readings[key] = data[0]["value"] if data else None  
+    return readings
+
+#get magnet status readings for all MC devices in the lab group
+async def get_all_mc_readings() -> list:
+    token = await get_thingsboard_token()
+    devices = await get_group_devices(LAB_GROUP_ID, token)
+    mc_devices = [d for d in devices if "MC" in d.get("label", "")]
+
+    results = []
+    for device in mc_devices:
+        device_id = device["id"]["id"]
+        readings = await get_mc_readings(device_id, token)
+        results.append({
+            "label": device["label"],
+            "magnet_status": readings["magnet_status"],
         })
 
     return results

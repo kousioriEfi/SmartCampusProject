@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from thingsboard_client import get_thingsboard_token, get_latest_telemetry, get_all_desks_occupancy, get_all_iaq_readings
+from thingsboard_client import get_thingsboard_token, get_latest_telemetry, get_all_desks_occupancy, get_all_iaq_readings,get_all_mc_readings
 from fastapi.responses import FileResponse
 
 app = FastAPI()
@@ -26,6 +26,10 @@ async def lab_desks_occupancy():
 @app.get("/lab-air-quality")
 async def lab_air_quality():
     return await get_all_iaq_readings()
+
+@app.get("/lab-magnet-status")
+async def lab_magnet_status():
+    return await get_all_mc_readings()
 
 @app.get("/lab")
 def lab_page():
