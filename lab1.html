@@ -30,6 +30,19 @@
         }
         .available {background-color: green; }
         .occupied {background-color: red; }
+        
+        .iaqs {
+            display: flex;
+            gap: 16px;
+        }
+
+        .iaq {
+            border: 1px solid white;
+            border-radius: 6px;
+            padding: 10px 20px;
+            min-width: 180px;
+        }
+        
 
 
     </style>
@@ -99,7 +112,14 @@
             const data = await response.json();
             for (const item of data) {
                 const iaq = document.getElementById(item.label);
-                iaq.textContent = item.label + ": " + item.temperature + "°C, " + item.humidity + "%, " + item.co2 + " ppm";
+                let html = "<h3>" + item.label.replace("F4_4.9-", "") + "</h3>";
+                html += "<ul>";
+                html += "<li>Temperature: " + item.temperature + "°C</li>";
+                html += "<li>Humidity: " + item.humidity + "%</li>";
+                html += "<li>CO2: " + item.co2 + " ppm</li>";
+                html += "</ul>";
+
+                iaq.innerHTML = html;
             }
         }
         loadDesks();
