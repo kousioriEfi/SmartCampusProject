@@ -23,7 +23,7 @@ async def get_thingsboard_token() -> str:
 #get the latest telemetry data for a specific device and keys    
 async def get_latest_telemetry(device_id: str, keys: str, token: str) -> dict:
 
-    end_ts = int(time.time() * 1000) + 60 * 60 * 1000  # τώρα + 1 ώρα περιθώριο
+    end_ts = int(time.time() * 1000) + 60 * 60 * 1000  # Add 1 hour to the current time in milliseconds
     start_ts = end_ts - 24 * 60 * 60 * 1000  # 24 hours ago in milliseconds
     async with httpx.AsyncClient(timeout=30.0) as client:
 

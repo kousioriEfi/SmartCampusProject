@@ -15,10 +15,12 @@
             margin: 10px;
         }
         .desks {
-            display: flex;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: repeat(10, 50px);
+            grid-template-rows: repeat(8, 50px);
             gap: 8px;
         }
+        
         .desk {
             width: 50px;
             height: 50px;
@@ -86,6 +88,22 @@
             desk.className = "desk";
             desk.id = "F4_4.9-Desk-" + i;
             desk.textContent = i;
+            if (i <= 5) {
+                desk.style.gridRow = 2;
+                desk.style.gridColumn = i + 5;
+            } else if (i <= 10) {
+                desk.style.gridRow = 3;
+                desk.style.gridColumn = i;
+            } else if (i <=14) {
+                desk.style.gridRow = 4;
+                desk.style.gridColumn = i - 10;
+            } else if (i <= 23) {
+                desk.style.gridRow = 6;
+                desk.style.gridColumn = i - 13;
+            } else {
+                desk.style.gridRow = 7;
+                desk.style.gridColumn = i - 22;
+            }
             deskContainer.appendChild(desk);     
         }
 
