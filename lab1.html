@@ -80,7 +80,7 @@
             padding: 12px 20px;
             width: 100%;
             max-width: 1100px;
-            margin: 0 auto;
+            margin: 0;
         }
         
         /* Προσθήκη εικονιδίων καρέκλας πάνω και κάτω από τα desks */
@@ -99,6 +99,8 @@
         .chair-south::after { bottom: -18px; } /* Τοποθέτηση καρέκλας κάτω από το desk */
         .available::after { border-color: #22C55E; background: #0F2A1E; } 
         .occupied::after  { border-color: #EF4444; background: #2A1214; }
+        /* Επιλεγμένη θέση: φωτεινό περίγραμμα (glow) */
+        .desk.selected { box-shadow: 0 0 0 2px #ffffffaa, 0 0 14px 3px currentColor; }
 
        .window, .door {
             height: 10px;
@@ -155,6 +157,18 @@
         .bar div { height: 100%; border-radius: 2px; background: #EF4444; transition: width .4s; } /* Προσθήκη transition για ομαλή αλλαγή πλάτους της μπάρας */
         .note { font-size: 11px; color: #ffffff70; margin: 10px 0 0; } /* Προσθήκη margin-top για να μην κολλάει με τα στοιχεία από πάνω */
 
+        /* Κινητά: χαμηλότερες θέσεις ώστε να μένουν ορθογώνιες */
+        @media (max-width: 768px) {
+            .desks {
+                grid-template-rows: 20px repeat(6, 36px) 20px;
+                gap: 6px;
+                padding: 8px 10px;
+            }
+            .desk { height: 36px; font-size: 9px; }
+            .desk::after { height: 8px; width: 70%; }
+            .chair-north::after { top: -14px; }
+            .chair-south::after { bottom: -14px; }
+        }
     </style>
 </head> 
 
@@ -216,7 +230,7 @@
     <!-- Προσθήκη των απαραίτητων βιβλιοθηκών JavaScript για το Bootstrap -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <script>
-        let lastUpdate = "–"; // Ωρα τελευταίας ενημέρωσης των δεδομένων θέσεων
+        let lastUpdate = "–"; // Ωρα τελευταίας ενημέρωσης των δεδομένων
         // Δημιουργία στοιχείων θέσεων δυναμικά
         const deskContainer = document.getElementById("desks");
         for (let i=1; i<=32; i++) {
@@ -280,6 +294,19 @@
         // Δημιουργία συνάρτησης για επιλογή μιας θέσης και εμφάνιση της κατάστασής της
         function selectDesk(id) {
             const desk = document.getElementById("F4_4.9-Desk-" + id);
+
+            // Δεύτερο κλικ στην ίδια θέση: αφαίρεση επιλογής και καθαρισμός της κάρτας
+            if (desk.classList.contains("selected")) {
+                desk.classList.remove("selected");
+                document.getElementById("station").innerHTML =
+                    "<p class='note'>Επιλέξτε μια θέση για λεπτομέρειες</p>";
+                return;
+            }
+
+            // Αλλιώς: αφαίρεση επιλογής από την προηγούμενη θέση και επισήμανση της νέας
+            document.querySelectorAll(".desk.selected").forEach(d => d.classList.remove("selected"));
+            desk.classList.add("selected");
+
             let status = "Χωρίς δεδομένα";
             let color = "#64748B";
             if (desk.classList.contains("available")) {
