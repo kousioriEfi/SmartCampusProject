@@ -6,21 +6,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Αυτόματη προσαρμογή στο μέγεθος της οθόνης για κινητές συσκευές -->
     <title>Εργαστήριο 4.9</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com"> 
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> 
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style> 
         body {
-            background-color: #0f131a;
+            background-color: #060e1a;
             color: white;
+            font-family: 'Outfit', sans-serif;
         }
+        h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 30px;
+            letter-spacing: 4px;
+            color: #00b0ff;
+            font-weight: 400;
+            text-transform: uppercase;
+            margin: 0;
+        }
+
         .section {
-            border: 1px solid white;
-            padding: 10px;
+            border: 1px solid #00b0ff22;
+            border-radius: 8px;
+            padding: 16px;
             margin: 10px;
+            background: #07111f;
         }
         
+        .section h2 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 3px;
+            color: #00b0ff;
+            text-transform: uppercase;
+        }
         .desk {
             width: 50px;
             height: 50px;
-            background-color: gray;
+            background-color: #64748B;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -67,6 +90,17 @@
             padding: 10px 20px;
             min-width: 180px;
         }
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .legend-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
         
 
 
@@ -108,6 +142,12 @@
                         <li>MC-4 · Παράθυρο (πάνω αριστερά)</li>
                     </ul>
                     <div class="mc-status" id="mc-status"></div>
+                </div>
+                <div class="section">
+                    <h2>Υπόμνημα</h2>
+                    <div class="legend-row"><span class="dot" style="background:#22C55E"></span> Ελεύθερη</div>
+                    <div class="legend-row"><span class="dot" style="background:#EF4444"></span> Κατειλημμένη</div>
+                    <div class="legend-row"><span class="dot" style="background:#64748B"></span> Χωρίς δεδομένα</div>
                 </div>
             </div>
         </div>
