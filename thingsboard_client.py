@@ -1,6 +1,7 @@
 import os
 import httpx
 from dotenv import load_dotenv
+from fastapi import HTTPException
 import time
 
 load_dotenv() # Load environment variables from .env file
@@ -13,12 +14,19 @@ LAB_GROUP_ID = "23a17480-25d9-11f0-a6f6-451660aa424d" # Lab group ID
 #get a ThingsBoard token for authentication
 async def get_thingsboard_token() -> str:
     async with httpx.AsyncClient(timeout=30.0) as client: # Set a timeout of 30 seconds for the HTTP request
-        response = await client.post(
-            f"{TB_HOST}/api/auth/login",
-            json={"username": TB_USERNAME, "password": TB_PASSWORD},
-        )
-        response.raise_for_status()
-        return response.json()["token"]
+        try:
+            response = await client.post(
+                f"{TB_HOST}/api/auth/login",
+                json={"username": TB_USERNAME, "password": TB_PASSWORD},
+            )
+            response.raise_for_status()
+            return response.json()["token"]
+        except (httpx.HTTPStatusError, httpx.RequestError) as e:
+                print(f"Σφάλμα σύνδεσης με ThingsBoard: {e}")
+                raise HTTPException(
+                    status_code=502,
+                    detail="Δεν είναι δυνατή η σύνδεση με το ThingsBoard",
+                ) 
 
 #get the latest telemetry data for a specific device and keys    
 async def get_latest_telemetry(device_id: str, keys: str, token: str) -> dict:
@@ -28,7 +36,6 @@ async def get_latest_telemetry(device_id: str, keys: str, token: str) -> dict:
     start_ts = now - 24 * 60 * 60 * 1000  # 24 hours before now
     
     async with httpx.AsyncClient(timeout=30.0) as client:
-
         # Make a GET request to the ThingsBoard API to retrieve telemetry data for the specified device and keys
         response = await client.get(
             f"{TB_HOST}/api/plugins/telemetry/DEVICE/{device_id}/values/timeseries",

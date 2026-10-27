@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
+    
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Αυτόματη προσαρμογή στο μέγεθος της οθόνης για κινητές συσκευές -->
     <title>Εργαστήριο 4.9</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <style> 
         body {
-            background-color: #6697e0;
+            background-color: #0f131a;
             color: white;
         }
         .section {
@@ -27,16 +29,31 @@
         
         .desks {
             display: grid;
-            grid-template-columns: repeat(10, 50px);
-            grid-template-rows: repeat(8, 50px);
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            grid-template-rows: 10px repeat(6, 50px) 10px;
             gap: 8px;
-            border: 3px solid white;
-            padding: 10px;
-            width: fit-content;
-            
+            border: 10px solid white;
+            padding: 0 10px;
+            width: 100%;
+            max-width: 720px;
         }
         .available {background-color: green; }
         .occupied {background-color: red; }
+
+        .window, .door {
+        height: 10px;
+        background-color: lightblue;
+        }
+
+        .window {
+            margin-top: -10px;
+        }
+        
+        .door {
+            margin-bottom: -10px;
+            align-self: end;
+            background-color: orange;
+        }
 
         .iaqs, .mc-status {
             display: flex;
@@ -57,35 +74,45 @@
 
 <body>
     <h1>Εργαστήριο 4.9</h1>
-    <div class="section">
-        <h2>Θέσεις Εργαστηρίου</h2>
-        <p id="connection-status-desks"></p>
-        <p>Στο εργαστήριο 4.9 υπάρχουν 32 θέσεις για την πραγματοποίηση των εργαστηριακών ασκήσεων.</p>
-        <p id="summary">Φόρτωση...</p>
-        
-       
-        <div class="desks" id="desks"></div>
-    </div> 
-    <div class="section">
-        <h2>Αισθητήρες</h2>
-        <p id="connection-status-iaqs"></p>
-        <ul>
-            <li>IAQ-1 - Ποιότητα αέρα (δεξιός τοίχος)</li>
-            <li>IAQ-2 - Ποιότητα αέρα (αριστερός τοίχος)</li>
-        </ul>
-        <div class="iaqs" id="iaqs"></div>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12 col-lg-8">
+                <div class="section">
+                    <h2>Θέσεις Εργαστηρίου</h2>
+                    <p id="connection-status-desks"></p>
+                    <p>Στο εργαστήριο 4.9 υπάρχουν 32 θέσεις για την πραγματοποίηση των εργαστηριακών ασκήσεων.</p>
+                    <p id="summary">Φόρτωση...</p>
+                    
+                    <div class="desks" id="desks"></div>
+                </div> 
+            </div>
+            <div class="col-12 col-lg-4">
+                <div class="section">
+
+                    <h2>Αισθητήρες</h2>
+                    <p id="connection-status-iaqs"></p>
+                    <ul>
+                        <li>IAQ-1 - Ποιότητα αέρα (δεξιός τοίχος)</li>
+                        <li>IAQ-2 - Ποιότητα αέρα (αριστερός τοίχος)</li>
+                    </ul>
+                    <div class="iaqs" id="iaqs"></div>
+                </div>
+            </div>
+            <div class ="section"> 
+                <h2>Πόρτα & Παράθυρα</h2>
+                <p id="connection-status-mc"></p>
+                <ul>
+                    <li>MC-1 · Πόρτα (κάτω δεξιά)</li>
+                    <li>MC-2 · Παράθυρο (πάνω δεξιά)</li>
+                    <li>MC-3 · Παράθυρο (πάνω, μέση)</li>
+                    <li>MC-4 · Παράθυρο (πάνω αριστερά)</li>
+                </ul>
+                <div class="mc-status" id="mc-status"></div>
+            </div>
+        </div>
     </div>
-    <div class ="section"> 
-        <h2>Πόρτα & Παράθυρα</h2>
-        <p id="connection-status-mc"></p>
-        <ul>
-            <li>MC-1 · Πόρτα (κάτω δεξιά)</li>
-            <li>MC-2 · Παράθυρο (πάνω δεξιά)</li>
-            <li>MC-3 · Παράθυρο (πάνω, μέση)</li>
-            <li>MC-4 · Παράθυρο (πάνω αριστερά)</li>
-        </ul>
-        <div class="mc-status" id="mc-status"></div>
-    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <script>
         const deskContainer = document.getElementById("desks");
         for (let i=1; i<=32; i++) {
@@ -130,7 +157,22 @@
             mcContainer.appendChild(mc);     
         }
 
-      
+        const openings = [
+            { id: "map-MC-4", className: "window", row: 1, column: 5 },
+            { id: "map-MC-3", className: "window", row: 1, column: 8 },
+            { id: "map-MC-2", className: "window", row: 1, column: 10 },
+            { id: "map-MC-1", className: "door", row: 8, column: "11 / span 2" }
+        ];
+        
+        for (const item of openings) {
+            const el = document.createElement("div");
+            el.id = item.id;
+            el.className = item.className;
+            el.style.gridRow = item.row;
+            el.style.gridColumn = item.column;
+            deskContainer.appendChild(el);
+        }
+
         async function loadDesks(){
             try{
                 const response = await fetch("/lab-desks-occupancy");
@@ -213,7 +255,28 @@
                 connectionStatus.textContent = "⚠️ Δεν υπάρχει σύνδεση με τον διακομιστή. Τα δεδομένα πόρτας/παραθύρων μπορεί να είναι παλιά.";
             }
         }
-       
+        
+        async function loadOpenings(){
+            try {
+                const response = await fetch("/lab-magnet-status");
+                const data = await response.json();
+                for (const item of data) {
+                    const opening = document.getElementById("map-" + item.label.replace("F4_4.9-", ""));
+                    if (!opening) {
+                        continue;
+                    }
+                    if (item.magnet_status === "1") {
+                        opening.style.backgroundColor = "green";
+                    } else if (item.magnet_status === "0") {
+                        opening.style.backgroundColor = "red";
+                    } else {
+                        opening.style.backgroundColor = "lightblue";
+                    }
+                }
+            } catch (error) {
+                console.error("Error loading openings:", error);
+            }
+        }
     
         loadDesks();
         setInterval(loadDesks, 10000);
@@ -221,6 +284,8 @@
         setInterval(loadIAQs, 10000);
         loadMCs();
         setInterval(loadMCs, 10000);
+        loadOpenings();
+        setInterval(loadOpenings, 10000);
       
     </script>
 </body>
