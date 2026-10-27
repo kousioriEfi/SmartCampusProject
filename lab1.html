@@ -62,6 +62,7 @@
             justify-content: center;
             align-items: center;
             border-radius: 6px;
+            cursor: pointer;
         }
         .available { background: #0F2A1E; border-color: #22C55E; color: #22C55E; }
         .occupied  { background: #2A1214; border-color: #EF4444; color: #FCA5A5; }
@@ -149,6 +150,10 @@
             </div>
             <div class="col-12 col-lg-4">
                 <div class="section">
+                    <h2>Σταθμός</h2>
+                    <div id="station"><p class="note">Επιλέξτε μια θέση για λεπτομέρειες</p></div>
+                </div>
+                <div class="section">
                     <h2>Υπόμνημα</h2>
                     <div class="legend-row"><span class="dot" style="background:#22C55E"></span> Ελεύθερη</div>
                     <div class="legend-row"><span class="dot" style="background:#EF4444"></span> Κατειλημμένη</div>
@@ -200,7 +205,8 @@
                 desk.style.gridRow = 7;
                 desk.style.gridColumn = i - 22;
             }
-            deskContainer.appendChild(desk);     
+            desk.addEventListener("click", () => selectDesk(i));
+            deskContainer.appendChild(desk);    
         }
 
         
@@ -225,6 +231,14 @@
             const nums = values.filter(v => v !== null && v !== undefined).map(Number);
             if (nums.length === 0) return null;
             return nums.reduce((a, b) => a + b, 0) / nums.length;
+        }
+        function selectDesk(id) {
+            const desk = document.getElementById("F4_4.9-Desk-" + id);
+            let status = "Χωρίς δεδομένα";
+            if (desk.classList.contains("available")) status = "Ελεύθερη";
+            else if (desk.classList.contains("occupied")) status = "Κατειλημμένη";
+            document.getElementById("station").innerHTML =
+                "<h3>Θέση " + id + "</h3><p>Κατάσταση: " + status + "</p><p class='note'>Συσκευή: F4_4.9-Desk-" + id + "</p>";
         }
 
         async function loadDesks(){
