@@ -25,7 +25,12 @@
             margin: 0; 
             padding: 16px 20px; /* Προσθήκη padding για να μην κολλάει το κείμενο στις άκρες */
         }
-        .pills { display: flex; gap: 10px; margin-bottom: 12px; } /* Προσθήκη margin-bottom για να μην κολλάει με τα desk */
+        .pills {
+            display: flex; 
+            gap: 10px; 
+            margin-bottom: 12px;
+            align-items:center ;
+        }
         .pill {
             display: flex;
             align-items: center;
@@ -35,7 +40,9 @@
             font-family: 'JetBrains Mono', monospace;
             font-size: 12px;
         }
-
+        .pills .note { margin: 0; }
+        /* Εισαγωγικό κείμενο: πιο ήρεμο και μικρότερο */
+        .intro { color: #a8b6c8; font-size: 14px; }
         .section {
             border: 1px solid #00b0ff22;
             border-radius: 8px;
@@ -43,7 +50,6 @@
             margin: 10px;
             background: #07111f;
         }
-        
         .section h2 {
             font-family: 'JetBrains Mono', monospace;
             font-size: 12px;
@@ -68,7 +74,6 @@
         }
         .available { background: #0F2A1E; border-color: #22C55E; color: #22C55E; }
         .occupied  { background: #2A1214; border-color: #EF4444; color: #FCA5A5; }
-        
         .desks {
             display: grid;
             grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -79,10 +84,9 @@
             background: #0A1420;
             padding: 12px 20px;
             width: 100%;
-            max-width: 1100px;
+            max-width: 1400px;
             margin: 0;
         }
-        
         /* Προσθήκη εικονιδίων καρέκλας πάνω και κάτω από τα desks */
         .desk::after {
             content: "";
@@ -101,24 +105,24 @@
         .occupied::after  { border-color: #EF4444; background: #2A1214; }
         /* Επιλεγμένη θέση: φωτεινό περίγραμμα (glow) */
         .desk.selected { box-shadow: 0 0 0 2px #ffffffaa, 0 0 14px 3px currentColor; }
-
-       .window, .door {
-            height: 10px;
-            border: 2px solid #64748B;
-            background: #0A1420;
-        }
-        .window {
-            margin-top: -10px;
-        }
-        .door {
-            position: relative;
-            color: #64748B;
-            margin-bottom: -10px;
-            align-self: end;
-        }
-        .opening-closed { border-color: #22C55E; background: #0F2A1E; color: #22C55E; }
-        .opening-open   { border-color: #EF4444; background: #2A1214; color: #EF4444; }
-
+        /* Hover: η θέση φωτίζει ελαφρά όταν περνάει από πάνω το ποντίκι */
+        .desk:hover { filter: brightness(1.65); }
+        .window, .door {
+                height: 10px;
+                border: 2px solid #64748B;
+                background: #0A1420;
+            }
+            .window {
+                margin-top: -10px;
+            }
+            .door {
+                position: relative;
+                color: #64748B;
+                margin-bottom: -10px;
+                align-self: end;
+            }
+            .opening-closed { border-color: #22C55E; background: #0F2A1E; color: #22C55E; }
+            .opening-open   { border-color: #EF4444; background: #2A1214; color: #EF4444; }
         /* Τα δύο φύλλα της πόρτας ως τόξα */
         .door::before, .door::after {
             content: "";
@@ -132,7 +136,6 @@
         }
         .door::before { left: 0;  border-radius: 0 100% 0 0; } /* Τοποθέτηση μισής πόρτας αριστερά */
         .door::after  { right: 0; border-radius: 100% 0 0 0; } /* Τοποθέτηση μισής πόρτας δεξιά */
-
         .dot {
             width: 10px;
             height: 10px;
@@ -143,7 +146,6 @@
             height: 6px;
             border-radius: 1px;
         }
-
         /* Προσθήκη στυλ για το υπόμνημα */
         .legend-row {
             display: flex;
@@ -151,12 +153,26 @@
             gap: 10px;
             margin-bottom: 8px;
         }
-
         .between { display: flex; justify-content: space-between; margin-bottom: 5px; } /* Προσθήκη margin-bottom για να μην κολλάει με τα στοιχεία από κάτω */
         .bar { height: 4px; background: #ffffff0a; border-radius: 2px; overflow: hidden; } /* Προσθήκη overflow: hidden για να μην ξεφεύγει το κόκκινο χρώμα από τα όρια της μπάρας */
         .bar div { height: 100%; border-radius: 2px; background: #EF4444; transition: width .4s; } /* Προσθήκη transition για ομαλή αλλαγή πλάτους της μπάρας */
         .note { font-size: 11px; color: #ffffff70; margin: 10px 0 0; } /* Προσθήκη margin-top για να μην κολλάει με τα στοιχεία από πάνω */
-
+       /* Ετικέτες επιπέδου μετρήσεων αέρα */
+        .level-good, .level-medium, .level-high { margin-right: 6px; }
+        .level-good { color: #22C55E; }
+        .level-medium { color: #EAB308; }
+        .level-high { color: #EF4444; }
+        /* Μηνύματα σφάλματος σύνδεσης */
+        .warning {
+            font-size: 13px;
+            color: #FCA5A5;
+            background: #2A121455;
+            border: 1px solid #EF444455;
+            border-radius: 6px;
+            padding: 8px 12px;
+        }
+        /* Όταν δεν υπάρχει μήνυμα, να μη φαίνεται καθόλου */
+        .warning:empty { display: none; }
         /* Κινητά: χαμηλότερες θέσεις ώστε να μένουν ορθογώνιες */
         @media (max-width: 768px) {
             .desks {
@@ -179,8 +195,8 @@
             <div class="col-12 col-lg-9"> <!-- Χρησιμοποιούμε col-12 για κινητές συσκευές και col-lg-9 για μεγαλύτερες οθόνες -->
                 <div class="section">
                     <h2>Θέσεις Εργαστηρίου</h2>
-                    <p id="connection-status-desks"></p> <!-- Προσθήκη στοιχείου για την εμφάνιση της κατάστασης σύνδεσης -->
-                    <p>Στο εργαστήριο 4.9 υπάρχουν 32 θέσεις για την πραγματοποίηση των εργαστηριακών ασκήσεων.</p>
+                    <p id="connection-status-desks" class="warning"></p> <!-- Προσθήκη στοιχείου για την εμφάνιση της κατάστασης σύνδεσης -->
+                    <p class="intro">Στο εργαστήριο 4.9 υπάρχουν 32 θέσεις για την πραγματοποίηση των εργαστηριακών ασκήσεων.</p>
                     <div class="pills">
                         <div class="pill" style="border:1px solid #22C55E45">
                             <span class="dot" style="background:#22C55E"></span>
@@ -190,6 +206,7 @@
                             <span class="dot" style="background:#EF4444"></span>
                             <span id="n-occupied">–</span>
                         </div>
+                        <span id="last-update" class="note"></span>
                     </div>
                     <div class="desks" id="desks"></div> <!-- Προσθήκη id για να μπορούμε να προσθέσουμε τα desks μέσω JavaScript -->
                 </div> 
@@ -217,10 +234,10 @@
                 </div>
                 <div class="section">
                     <h2>Ποιότητα αέρα</h2>
-                    <p id="connection-status-iaqs"></p>
-                    <div class="between"><span>CO2</span><span id="m-co2">–</span></div>
-                    <div class="between"><span>Θερμοκρασία</span><span id="m-temp">–</span></div>
-                    <div class="between"><span>Υγρασία</span><span id="m-hum">–</span></div>
+                    <p id="connection-status-iaqs" class="warning"></p>
+                    <div class="between"><span>CO2</span><span><span id="co2-label"></span> <span id="m-co2">–</span></span></div>
+                    <div class="between"><span>Θερμοκρασία</span><span><span id="temp-label"></span> <span id="m-temp">–</span></span></div>
+                    <div class="between"><span>Υγρασία</span><span><span id="hum-label"></span> <span id="m-hum">–</span></span></div>
                     <p class="note">Μέσος όρος 2 αισθητήρων</p>
                 </div>
             </div>
@@ -349,16 +366,24 @@
                 document.getElementById("occ-ratio").textContent = occupiedCount + "/32";
                 document.getElementById("occ-bar").style.width = (occupiedCount / 32 * 100) + "%";
                 
-                lastUpdate = new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" });
+                lastUpdate = new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit", hour12:false });
+                document.getElementById("last-update").textContent = "ενημερώθηκε " + lastUpdate;
 
                 const connectionStatus = document.getElementById("connection-status-desks");
                 connectionStatus.textContent = "";
             } catch (error) {
                 const connectionStatus = document.getElementById("connection-status-desks");
-                connectionStatus.textContent = "⚠️ Δεν υπάρχει σύνδεση με τον διακομιστή. Τα δεδομένα θέσεων μπορεί να είναι παλιά.";
+                connectionStatus.textContent = "Δεν υπάρχει σύνδεση με τον διακομιστή. Τα δεδομένα θέσεων μπορεί να είναι παλιά.";
             }
         }
         
+        // Ορισμός ετικέτας και χρώματος για μια μέτρηση (π.χ. "co2-label")
+        function setLabel(id, text, level) {
+            const el = document.getElementById(id);
+            el.textContent = text;
+            el.className = level ? "level-" + level : "";
+        }
+
         // Δημιουργία συνάρτησης για φόρτωση των δεδομένων ποιότητας αέρα από τον διακομιστή και ενημέρωση του UI
         async function loadIAQs(){
             try {
@@ -370,10 +395,42 @@
                 document.getElementById("m-co2").textContent = co2 === null ? "–" : Math.round(co2) + " ppm";
                 document.getElementById("m-temp").textContent = temp === null ? "–" : temp.toFixed(1) + " °C";
                 document.getElementById("m-hum").textContent = hum === null ? "–" : hum.toFixed(1) + " %";
+                // CO2: κάτω από 800 καλό, έως 1200 μέτριο, πάνω υψηλό
+                if (co2 === null) {
+                    setLabel("co2-label", "", "");
+                } else if (co2 < 800) {
+                    setLabel("co2-label", "Καλό", "good");
+                } else if (co2 <= 1200) {
+                    setLabel("co2-label", "Μέτριο", "medium");
+                } else {
+                    setLabel("co2-label", "Υψηλό", "high");
+                }
+
+                // Θερμοκρασία: 20-26 °C άνετη, αλλιώς δροσερή ή ζεστή
+                if (temp === null) {
+                    setLabel("temp-label", "", "");
+                } else if (temp < 20) {
+                    setLabel("temp-label", "Δροσερό", "medium");
+                } else if (temp <= 26) {
+                    setLabel("temp-label", "Άνετο", "good");
+                } else {
+                    setLabel("temp-label", "Ζεστό", "high");
+                }
+
+                // Υγρασία: 30-60 % άνετη, αλλιώς ξηρή ή υγρή
+                if (hum === null) {
+                    setLabel("hum-label", "", "");
+                } else if (hum < 30) {
+                    setLabel("hum-label", "Ξηρό", "medium");
+                } else if (hum <= 60) {
+                    setLabel("hum-label", "Άνετο", "good");
+                } else {
+                    setLabel("hum-label", "Υγρό", "high");
+                }
                 document.getElementById("connection-status-iaqs").textContent = "";
             } catch (error) {
                 const connectionStatus = document.getElementById("connection-status-iaqs");
-                connectionStatus.textContent = "⚠️ Δεν υπάρχει σύνδεση με τον διακομιστή. Τα δεδομένα ποιότητας αέρα μπορεί να είναι παλιά.";
+                connectionStatus.textContent = "Δεν υπάρχει σύνδεση με τον διακομιστή. Τα δεδομένα ποιότητας αέρα μπορεί να είναι παλιά.";
                 console.error(error);
             }
         }
