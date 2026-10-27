@@ -51,14 +51,20 @@
             text-transform: uppercase;
         }
         .desk {
-            width: 50px;
+            width: 100%;
             height: 50px;
-            background-color: #64748B;
+            background: #0F172A;
+            border: 2px solid #64748B;
+            color: #94A3B8;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
             display: flex;
             justify-content: center;
             align-items: center;
             border-radius: 6px;
         }
+        .available { background: #0F2A1E; border-color: #22C55E; color: #22C55E; }
+        .occupied  { background: #2A1214; border-color: #EF4444; color: #FCA5A5; }
         
         .desks {
             display: grid;
@@ -70,24 +76,22 @@
             width: 100%;
             max-width: 720px;
         }
-        .available {background-color: green; }
-        .occupied {background-color: red; }
+     
 
         .window, .door {
-        height: 10px;
-        background-color: lightblue;
+            height: 10px;
+            border: 2px solid #64748B;
+            background: #0A1420;
         }
-
         .window {
             margin-top: -10px;
         }
-        
         .door {
             margin-bottom: -10px;
             align-self: end;
-            background-color: orange;
         }
-
+        .opening-closed { border-color: #22C55E; background: #0F2A1E; }
+        .opening-open   { border-color: #EF4444; background: #2A1214; }
         .iaqs, .mc-status {
             display: flex;
             gap: 16px;
@@ -111,7 +115,9 @@
             gap: 10px;
             margin-bottom: 8px;
         }
-        
+        .between { display: flex; justify-content: space-between; margin-bottom: 5px; }
+        .bar { height: 4px; background: #ffffff0a; border-radius: 2px; overflow: hidden; }
+        .bar div { height: 100%; border-radius: 2px; background: #EF4444; transition: width .4s; }
 
 
     </style>
@@ -152,22 +158,21 @@
                     </ul>
                     <div class="iaqs" id="iaqs"></div>
                 </div>
-                <div class ="section"> 
-                    <h2>Πόρτα & Παράθυρα</h2>
-                    <p id="connection-status-mc"></p>
-                    <ul>
-                        <li>MC-1 · Πόρτα (κάτω δεξιά)</li>
-                        <li>MC-2 · Παράθυρο (πάνω δεξιά)</li>
-                        <li>MC-3 · Παράθυρο (πάνω, μέση)</li>
-                        <li>MC-4 · Παράθυρο (πάνω αριστερά)</li>
-                    </ul>
-                    <div class="mc-status" id="mc-status"></div>
-                </div>
                 <div class="section">
                     <h2>Υπόμνημα</h2>
                     <div class="legend-row"><span class="dot" style="background:#22C55E"></span> Ελεύθερη</div>
                     <div class="legend-row"><span class="dot" style="background:#EF4444"></span> Κατειλημμένη</div>
                     <div class="legend-row"><span class="dot" style="background:#64748B"></span> Χωρίς δεδομένα</div>
+                    <div class="legend-row"><span class="dot" style="background:#EF4444"></span> Πόρτα/Παράθυρο κλειστό</div>
+                    <div class="legend-row"><span class="dot" style="background:#22C55E"></span> Πόρτα/Παράθυρο ανοιχτό</div>
+                </div>
+                <div class="section">
+                    <h2>Πληρότητα</h2>
+                    <div class="between">
+                        <span>Χρησιμοποιείται</span>
+                        <span id="occ-ratio">–/32</span>
+                    </div>
+                    <div class="bar"><div id="occ-bar" style="width:0%"></div></div>
                 </div>
             </div>
         </div>
@@ -209,22 +214,13 @@
             iaqContainer.appendChild(iaq);     
         }
 
-        const mcContainer = document.getElementById("mc-status");
-        for (let i=1; i<=4; i++) {
-            const mc = document.createElement("div");
-            mc.className = "mc";
-            mc.id = "F4_4.9-MC-" + i;
-            mc.innerHTML = "<h3>MC-" + i + "</h3><p>Χωρίς δεδομένα</p>";
-            mcContainer.appendChild(mc);     
-        }
-
         const openings = [
             { id: "map-MC-4", className: "window", row: 1, column: 5 },
             { id: "map-MC-3", className: "window", row: 1, column: 8 },
             { id: "map-MC-2", className: "window", row: 1, column: 10 },
             { id: "map-MC-1", className: "door", row: 8, column: "11 / span 2" }
         ];
-        
+
         for (const item of openings) {
             const el = document.createElement("div");
             el.id = item.id;
@@ -253,8 +249,12 @@
                 }
                 const occupiedCount = document.querySelectorAll(".occupied").length;
                 const availableCount = document.querySelectorAll(".available").length;
+
                 document.getElementById("n-available").textContent = availableCount + " Ελεύθερες";
                 document.getElementById("n-occupied").textContent = occupiedCount + " Κατειλημμένες";
+                document.getElementById("occ-ratio").textContent = occupiedCount + "/32";
+                document.getElementById("occ-bar").style.width = (occupiedCount / 32 * 100) + "%";
+                
                 const connectionStatus = document.getElementById("connection-status-desks");
                 connectionStatus.textContent = "";
             } catch (error) {
@@ -289,34 +289,6 @@
             }
         }    
        
-        async function loadMCs(){
-            try {
-                const response = await fetch("/lab-magnet-status");
-                const data = await response.json();
-                for (const item of data) {
-                    const mc = document.getElementById(item.label);
-                    if (!mc) {
-                        continue;
-                    }
-
-                    let html = "<h3>" + item.label.replace("F4_4.9-", "") + "</h3>";
-                        if (item.magnet_status === "1") {
-                            html += "<p>Ανοιχτό</p>";
-                        } else if (item.magnet_status === "0") {
-                            html += "<p>Κλειστό</p>";
-                        }else {
-                            html += "<p>Χωρίς δεδομένα</p>";
-                        }
-                    mc.innerHTML = html;
-                }
-                const connectionStatus = document.getElementById("connection-status-mc");
-                connectionStatus.textContent = "";
-            }catch (error) {
-                const connectionStatus = document.getElementById("connection-status-mc");
-                connectionStatus.textContent = "⚠️ Δεν υπάρχει σύνδεση με τον διακομιστή. Τα δεδομένα πόρτας/παραθύρων μπορεί να είναι παλιά.";
-            }
-        }
-        
         async function loadOpenings(){
             try {
                 const response = await fetch("/lab-magnet-status");
@@ -326,12 +298,11 @@
                     if (!opening) {
                         continue;
                     }
-                    if (item.magnet_status === "1") {
-                        opening.style.backgroundColor = "green";
-                    } else if (item.magnet_status === "0") {
-                        opening.style.backgroundColor = "red";
-                    } else {
-                        opening.style.backgroundColor = "lightblue";
+                    opening.classList.remove("opening-open", "opening-closed");
+                    if (item.magnet_status === "0") {
+                        opening.classList.add("opening-open");
+                    } else if (item.magnet_status === "1") {
+                        opening.classList.add("opening-closed");
                     }
                 }
             } catch (error) {
@@ -343,8 +314,6 @@
         setInterval(loadDesks, 10000);
         loadIAQs();
         setInterval(loadIAQs, 10000);
-        loadMCs();
-        setInterval(loadMCs, 10000);
         loadOpenings();
         setInterval(loadOpenings, 10000);
       
