@@ -21,11 +21,11 @@
             letter-spacing: 2px;
             color: #00b0ff;
             font-weight: 400;
-            text-transform: uppercase;
-            margin: 0;
-            padding: 16px 20px;
+            text-transform: uppercase; 
+            margin: 0; 
+            padding: 16px 20px; /* Προσθήκη padding για να μην κολλάει το κείμενο στις άκρες */
         }
-        .pills { display: flex; gap: 10px; margin-bottom: 12px; }
+        .pills { display: flex; gap: 10px; margin-bottom: 12px; } /* Προσθήκη margin-bottom για να μην κολλάει με τα desk */
         .pill {
             display: flex;
             align-items: center;
@@ -52,7 +52,7 @@
             text-transform: uppercase;
         }
         .desk {
-            position: relative;
+            position: relative; /* Για να τοποθετηθεί το ::after σχετικά με το desk */
             width: 100%;
             height: 70px;
             background: #0F172A;
@@ -83,6 +83,7 @@
             margin: 0 auto;
         }
         
+        /* Προσθήκη εικονιδίων καρέκλας πάνω και κάτω από τα desks */
         .desk::after {
             content: "";
             position: absolute;
@@ -94,9 +95,9 @@
             border-radius: 6px;
             background: #0F172A;
         }
-        .chair-north::after { top: -18px; }
-        .chair-south::after { bottom: -18px; }
-        .available::after { border-color: #22C55E; background: #0F2A1E; }
+        .chair-north::after { top: -18px; } /* Τοποθέτηση καρέκλας πάνω από το desk */
+        .chair-south::after { bottom: -18px; } /* Τοποθέτηση καρέκλας κάτω από το desk */
+        .available::after { border-color: #22C55E; background: #0F2A1E; } 
         .occupied::after  { border-color: #EF4444; background: #2A1214; }
 
        .window, .door {
@@ -116,6 +117,7 @@
         .opening-closed { border-color: #22C55E; background: #0F2A1E; color: #22C55E; }
         .opening-open   { border-color: #EF4444; background: #2A1214; color: #EF4444; }
 
+        /* Τα δύο φύλλα της πόρτας ως τόξα */
         .door::before, .door::after {
             content: "";
             position: absolute;
@@ -126,21 +128,9 @@
             border-bottom: none;
             pointer-events: none;
         }
-        .door::before { left: 0;  border-radius: 0 100% 0 0; }
-        .door::after  { right: 0; border-radius: 100% 0 0 0; }
+        .door::before { left: 0;  border-radius: 0 100% 0 0; } /* Τοποθέτηση μισής πόρτας αριστερά */
+        .door::after  { right: 0; border-radius: 100% 0 0 0; } /* Τοποθέτηση μισής πόρτας δεξιά */
 
-        .iaqs, .mc-status {
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        .iaq, .mc {
-            border: 1px solid white;
-            border-radius: 6px;
-            padding: 10px 20px;
-            min-width: 180px;
-        }
         .dot {
             width: 10px;
             height: 10px;
@@ -151,16 +141,19 @@
             height: 6px;
             border-radius: 1px;
         }
+
+        /* Προσθήκη στυλ για το υπόμνημα */
         .legend-row {
             display: flex;
             align-items: center;
             gap: 10px;
             margin-bottom: 8px;
         }
-        .between { display: flex; justify-content: space-between; margin-bottom: 5px; }
-        .bar { height: 4px; background: #ffffff0a; border-radius: 2px; overflow: hidden; }
-        .bar div { height: 100%; border-radius: 2px; background: #EF4444; transition: width .4s; }
-        .note { font-size: 11px; color: #ffffff70; margin: 10px 0 0; }
+
+        .between { display: flex; justify-content: space-between; margin-bottom: 5px; } /* Προσθήκη margin-bottom για να μην κολλάει με τα στοιχεία από κάτω */
+        .bar { height: 4px; background: #ffffff0a; border-radius: 2px; overflow: hidden; } /* Προσθήκη overflow: hidden για να μην ξεφεύγει το κόκκινο χρώμα από τα όρια της μπάρας */
+        .bar div { height: 100%; border-radius: 2px; background: #EF4444; transition: width .4s; } /* Προσθήκη transition για ομαλή αλλαγή πλάτους της μπάρας */
+        .note { font-size: 11px; color: #ffffff70; margin: 10px 0 0; } /* Προσθήκη margin-top για να μην κολλάει με τα στοιχεία από πάνω */
 
     </style>
 </head> 
@@ -169,12 +162,11 @@
     <h1>Εργαστήριο 4.9</h1>
     <div class="container-fluid">
         <div class="row">
-            <div class="col-12 col-lg-9">
+            <div class="col-12 col-lg-9"> <!-- Χρησιμοποιούμε col-12 για κινητές συσκευές και col-lg-9 για μεγαλύτερες οθόνες -->
                 <div class="section">
                     <h2>Θέσεις Εργαστηρίου</h2>
-                    <p id="connection-status-desks"></p>
+                    <p id="connection-status-desks"></p> <!-- Προσθήκη στοιχείου για την εμφάνιση της κατάστασης σύνδεσης -->
                     <p>Στο εργαστήριο 4.9 υπάρχουν 32 θέσεις για την πραγματοποίηση των εργαστηριακών ασκήσεων.</p>
-
                     <div class="pills">
                         <div class="pill" style="border:1px solid #22C55E45">
                             <span class="dot" style="background:#22C55E"></span>
@@ -185,8 +177,7 @@
                             <span id="n-occupied">–</span>
                         </div>
                     </div>
-                    
-                    <div class="desks" id="desks"></div>
+                    <div class="desks" id="desks"></div> <!-- Προσθήκη id για να μπορούμε να προσθέσουμε τα desks μέσω JavaScript -->
                 </div> 
             </div>
             <div class="col-12 col-lg-3">
@@ -200,7 +191,7 @@
                     <div class="legend-row"><span class="dot" style="background:#EF4444"></span> Κατειλημμένη</div>
                     <div class="legend-row"><span class="dot" style="background:#64748B"></span> Χωρίς δεδομένα</div>
                     <div class="legend-row"><span class="dot line" style="background:#EF4444"></span> Πόρτα/Παράθυρο κλειστό</div>
-                    <div class="legend-row"><span class="dot" style="background:#22C55E"></span> Πόρτα/Παράθυρο ανοιχτό</div>
+                    <div class="legend-row"><span class="dot line" style="background:#22C55E"></span> Πόρτα/Παράθυρο ανοιχτό</div>
                 </div>
                 <div class="section">
                     <h2>Πληρότητα</h2>
@@ -222,10 +213,11 @@
         </div>
     </div>
 
+    <!-- Προσθήκη των απαραίτητων βιβλιοθηκών JavaScript για το Bootstrap -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <script>
-        let lastUpdate = "–";
-
+        let lastUpdate = "–"; // Ωρα τελευταίας ενημέρωσης των δεδομένων θέσεων
+        // Δημιουργία στοιχείων θέσεων δυναμικά
         const deskContainer = document.getElementById("desks");
         for (let i=1; i<=32; i++) {
             const desk = document.createElement("div");
@@ -260,7 +252,7 @@
         }
 
         
-
+        // Παράθυρα και πόρτα: θέση στο πλέγμα και id του αισθητήρα
         const openings = [
             { id: "map-MC-4", className: "window", row: 1, column: 5 },
             { id: "map-MC-3", className: "window", row: 1, column: 8 },
@@ -268,6 +260,7 @@
             { id: "map-MC-1", className: "door", row: 8, column: "11 / span 2" }
         ];
 
+        // Δημιουργία στοιχείων για τα ανοίγματα (πόρτες/παράθυρα)
         for (const item of openings) {
             const el = document.createElement("div");
             el.id = item.id;
@@ -277,12 +270,14 @@
             deskContainer.appendChild(el);
         }
 
+        // Δημιουργία συνάρτησης για υπολογισμό του μέσου όρου μιας λίστας τιμών, παραβλέποντας τις null ή undefined τιμές
         function average(values) {
             const nums = values.filter(v => v !== null && v !== undefined).map(Number);
             if (nums.length === 0) return null;
             return nums.reduce((a, b) => a + b, 0) / nums.length;
         }
 
+        // Δημιουργία συνάρτησης για επιλογή μιας θέσης και εμφάνιση της κατάστασής της
         function selectDesk(id) {
             const desk = document.getElementById("F4_4.9-Desk-" + id);
             let status = "Χωρίς δεδομένα";
@@ -301,6 +296,7 @@
                 "<p class='note'>Τελευταία ενημέρωση: " + lastUpdate + "</p>";
         }
 
+        // Δημιουργία συνάρτησης για φόρτωση των δεδομένων θέσεων από τον διακομιστή και ενημέρωση του UI
         async function loadDesks(){
             try{
                 const response = await fetch("/lab-desks-occupancy");
@@ -336,6 +332,7 @@
             }
         }
         
+        // Δημιουργία συνάρτησης για φόρτωση των δεδομένων ποιότητας αέρα από τον διακομιστή και ενημέρωση του UI
         async function loadIAQs(){
             try {
                 const response = await fetch("/lab-air-quality");
@@ -354,6 +351,7 @@
             }
         }
        
+        // Δημιουργία συνάρτησης για φόρτωση της κατάστασης των ανοιγμάτων (πόρτες/παράθυρα)
         async function loadOpenings(){
             try {
                 const response = await fetch("/lab-magnet-status");
@@ -376,7 +374,7 @@
         }
     
         loadDesks();
-        setInterval(loadDesks, 10000);
+        setInterval(loadDesks, 10000); // Ανανέωση κάθε 10 δευτερόλεπτα
         loadIAQs();
         setInterval(loadIAQs, 10000);
         loadOpenings();
