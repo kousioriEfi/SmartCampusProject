@@ -24,6 +24,16 @@
             text-transform: uppercase;
             margin: 0;
         }
+        .pills { display: flex; gap: 10px; margin-bottom: 12px; }
+        .pill {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            border-radius: 4px;
+            padding: 5px 13px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+        }
 
         .section {
             border: 1px solid #00b0ff22;
@@ -116,7 +126,17 @@
                     <h2>Θέσεις Εργαστηρίου</h2>
                     <p id="connection-status-desks"></p>
                     <p>Στο εργαστήριο 4.9 υπάρχουν 32 θέσεις για την πραγματοποίηση των εργαστηριακών ασκήσεων.</p>
-                    <p id="summary">Φόρτωση...</p>
+
+                    <div class="pills">
+                        <div class="pill" style="border:1px solid #22C55E45">
+                            <span class="dot" style="background:#22C55E"></span>
+                            <span id="n-available">–</span>
+                        </div>
+                        <div class="pill" style="border:1px solid #EF444445">
+                            <span class="dot" style="background:#EF4444"></span>
+                            <span id="n-occupied">–</span>
+                        </div>
+                    </div>
                     
                     <div class="desks" id="desks"></div>
                 </div> 
@@ -233,8 +253,8 @@
                 }
                 const occupiedCount = document.querySelectorAll(".occupied").length;
                 const availableCount = document.querySelectorAll(".available").length;
-                const summary = document.getElementById("summary");
-                summary.textContent = "Ελεύθερες: " + availableCount + " · Πιασμένες: " + occupiedCount;
+                document.getElementById("n-available").textContent = availableCount + " Ελεύθερες";
+                document.getElementById("n-occupied").textContent = occupiedCount + " Κατειλημμένες";
                 const connectionStatus = document.getElementById("connection-status-desks");
                 connectionStatus.textContent = "";
             } catch (error) {
