@@ -118,7 +118,7 @@
         .between { display: flex; justify-content: space-between; margin-bottom: 5px; }
         .bar { height: 4px; background: #ffffff0a; border-radius: 2px; overflow: hidden; }
         .bar div { height: 100%; border-radius: 2px; background: #EF4444; transition: width .4s; }
-
+        .note { font-size: 11px; color: #ffffff40; margin: 10px 0 0; }
 
     </style>
 </head> 
@@ -149,16 +149,6 @@
             </div>
             <div class="col-12 col-lg-4">
                 <div class="section">
-
-                    <h2>Αισθητήρες</h2>
-                    <p id="connection-status-iaqs"></p>
-                    <ul>
-                        <li>IAQ-1 - Ποιότητα αέρα (δεξιός τοίχος)</li>
-                        <li>IAQ-2 - Ποιότητα αέρα (αριστερός τοίχος)</li>
-                    </ul>
-                    <div class="iaqs" id="iaqs"></div>
-                </div>
-                <div class="section">
                     <h2>Υπόμνημα</h2>
                     <div class="legend-row"><span class="dot" style="background:#22C55E"></span> Ελεύθερη</div>
                     <div class="legend-row"><span class="dot" style="background:#EF4444"></span> Κατειλημμένη</div>
@@ -173,6 +163,14 @@
                         <span id="occ-ratio">–/32</span>
                     </div>
                     <div class="bar"><div id="occ-bar" style="width:0%"></div></div>
+                </div>
+                <div class="section">
+                    <h2>Ποιότητα αέρα</h2>
+                    <p id="connection-status-iaqs"></p>
+                    <div class="between"><span>CO2</span><span id="m-co2">–</span></div>
+                    <div class="between"><span>Θερμοκρασία</span><span id="m-temp">–</span></div>
+                    <div class="between"><span>Υγρασία</span><span id="m-hum">–</span></div>
+                    <p class="note">Μέσος όρος 2 αισθητήρων</p>
                 </div>
             </div>
         </div>
@@ -205,14 +203,7 @@
             deskContainer.appendChild(desk);     
         }
 
-        const iaqContainer = document.getElementById("iaqs");
-        for (let i=1; i<=2; i++) {
-            const iaq = document.createElement("div");
-            iaq.className = "iaq";
-            iaq.id = "F4_4.9-IAQ-" + i;
-            iaq.innerHTML = "<h3>IAQ-" + i + "</h3><p>Χωρίς δεδομένα</p>";
-            iaqContainer.appendChild(iaq);     
-        }
+        
 
         const openings = [
             { id: "map-MC-4", className: "window", row: 1, column: 5 },
@@ -228,6 +219,12 @@
             el.style.gridRow = item.row;
             el.style.gridColumn = item.column;
             deskContainer.appendChild(el);
+        }
+
+        function average(values) {
+            const nums = values.filter(v => v !== null && v !== undefined).map(Number);
+            if (nums.length === 0) return null;
+            return nums.reduce((a, b) => a + b, 0) / nums.length;
         }
 
         async function loadDesks(){
@@ -267,27 +264,19 @@
             try {
                 const response = await fetch("/lab-air-quality");
                 const data = await response.json();
-                for (const item of data) {
-                    const iaq = document.getElementById(item.label);
-                    if (!iaq) {
-                        continue;
-                    }
-                    let html = "<h3>" + item.label.replace("F4_4.9-", "") + "</h3>";
-                    html += "<ul>";
-                    html += "<li>Temperature: " + (item.temperature ?? "—") + "°C</li>";
-                    html += "<li>Humidity: " + (item.humidity ?? "—") + "%</li>";
-                    html += "<li>CO2: " + (item.co2 ?? "—") + " ppm</li>";
-                    html += "</ul>";
-
-                    iaq.innerHTML = html;
-                }
-                const connectionStatus = document.getElementById("connection-status-iaqs");
-                connectionStatus.textContent = "";
+                const co2 = average(data.map(item => item.co2));
+                const temp = average(data.map(item => item.temperature));
+                const hum = average(data.map(item => item.humidity));
+                document.getElementById("m-co2").textContent = co2 === null ? "–" : Math.round(co2) + " ppm";
+                document.getElementById("m-temp").textContent = temp === null ? "–" : temp.toFixed(1) + " °C";
+                document.getElementById("m-hum").textContent = hum === null ? "–" : hum.toFixed(1) + " %";
+                document.getElementById("connection-status-iaqs").textContent = "";
             } catch (error) {
                 const connectionStatus = document.getElementById("connection-status-iaqs");
                 connectionStatus.textContent = "⚠️ Δεν υπάρχει σύνδεση με τον διακομιστή. Τα δεδομένα ποιότητας αέρα μπορεί να είναι παλιά.";
+                console.error(error);
             }
-        }    
+        }
        
         async function loadOpenings(){
             try {
