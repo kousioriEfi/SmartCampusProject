@@ -23,6 +23,7 @@
             font-weight: 400;
             text-transform: uppercase;
             margin: 0;
+            padding: 16px 20px;
         }
         .pills { display: flex; gap: 10px; margin-bottom: 12px; }
         .pill {
@@ -51,6 +52,7 @@
             text-transform: uppercase;
         }
         .desk {
+            position: relative;
             width: 100%;
             height: 50px;
             background: #0F172A;
@@ -72,14 +74,32 @@
             grid-template-columns: repeat(12, minmax(0, 1fr));
             grid-template-rows: 10px repeat(6, 50px) 10px;
             gap: 8px;
-            border: 10px solid white;
-            padding: 0 10px;
+            border: 2px solid #1E88C7;
+            border-radius: 8px;
+            background: #0A1420;
+            padding: 0 14px;
             width: 100%;
             max-width: 720px;
+            margin: 0 auto;
         }
-     
+        
+        .desk::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 12px;
+            border: 2px solid #64748B;
+            border-radius: 6px;
+            background: #0F172A;
+        }
+        .chair-north::after { top: -18px; }
+        .chair-south::after { bottom: -18px; }
+        .available::after { border-color: #22C55E; background: #0F2A1E; }
+        .occupied::after  { border-color: #EF4444; background: #2A1214; }
 
-        .window, .door {
+       .window, .door {
             height: 10px;
             border: 2px solid #64748B;
             background: #0A1420;
@@ -88,11 +108,27 @@
             margin-top: -10px;
         }
         .door {
+            position: relative;
+            color: #64748B;
             margin-bottom: -10px;
             align-self: end;
         }
-        .opening-closed { border-color: #22C55E; background: #0F2A1E; }
-        .opening-open   { border-color: #EF4444; background: #2A1214; }
+        .opening-closed { border-color: #22C55E; background: #0F2A1E; color: #22C55E; }
+        .opening-open   { border-color: #EF4444; background: #2A1214; color: #EF4444; }
+
+        .door::before, .door::after {
+            content: "";
+            position: absolute;
+            bottom: 100%;
+            width: 50%;
+            aspect-ratio: 1;
+            border: 2px solid currentColor;
+            border-bottom: none;
+            pointer-events: none;
+        }
+        .door::before { left: 0;  border-radius: 0 100% 0 0; }
+        .door::after  { right: 0; border-radius: 100% 0 0 0; }
+        
         .iaqs, .mc-status {
             display: flex;
             gap: 16px;
@@ -119,8 +155,7 @@
         .between { display: flex; justify-content: space-between; margin-bottom: 5px; }
         .bar { height: 4px; background: #ffffff0a; border-radius: 2px; overflow: hidden; }
         .bar div { height: 100%; border-radius: 2px; background: #EF4444; transition: width .4s; }
-        .note { font-size: 11px; color: #ffffff40; margin: 10px 0 0; }
-
+        .note { font-size: 11px; color: #ffffff70; margin: 10px 0 0; }
     </style>
 </head> 
 
@@ -183,12 +218,21 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <script>
+        let lastUpdate = "–";
+
         const deskContainer = document.getElementById("desks");
         for (let i=1; i<=32; i++) {
             const desk = document.createElement("div");
             desk.className = "desk";
             desk.id = "F4_4.9-Desk-" + i;
             desk.textContent = i;
+           
+            if (i <= 5 || (i >= 15 && i <= 23)) {
+                desk.classList.add("chair-north");
+            } else {
+                desk.classList.add("chair-south");
+            }   
+
             if (i <= 5) {
                 desk.style.gridRow = 2;
                 desk.style.gridColumn = i + 5;
@@ -232,13 +276,23 @@
             if (nums.length === 0) return null;
             return nums.reduce((a, b) => a + b, 0) / nums.length;
         }
+
         function selectDesk(id) {
             const desk = document.getElementById("F4_4.9-Desk-" + id);
             let status = "Χωρίς δεδομένα";
-            if (desk.classList.contains("available")) status = "Ελεύθερη";
-            else if (desk.classList.contains("occupied")) status = "Κατειλημμένη";
+            let color = "#64748B";
+            if (desk.classList.contains("available")) {
+                status = "Ελεύθερη";
+                color = "#22C55E";
+            } else if (desk.classList.contains("occupied")) {
+                status = "Κατειλημμένη";
+                color = "#EF4444";
+            }
             document.getElementById("station").innerHTML =
-                "<h3>Θέση " + id + "</h3><p>Κατάσταση: " + status + "</p><p class='note'>Συσκευή: F4_4.9-Desk-" + id + "</p>";
+                "<h3 style='color:" + color + "'>Θέση " + id + "</h3>" +
+                "<p style='color:" + color + "'>● " + status + "</p>" +
+                "<p class='note'>Συσκευή: F4_4.9-Desk-" + id + "</p>" +
+                "<p class='note'>Τελευταία ενημέρωση: " + lastUpdate + "</p>";
         }
 
         async function loadDesks(){
@@ -266,6 +320,8 @@
                 document.getElementById("occ-ratio").textContent = occupiedCount + "/32";
                 document.getElementById("occ-bar").style.width = (occupiedCount / 32 * 100) + "%";
                 
+                lastUpdate = new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" });
+
                 const connectionStatus = document.getElementById("connection-status-desks");
                 connectionStatus.textContent = "";
             } catch (error) {
