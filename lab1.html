@@ -12,13 +12,13 @@
     <style> 
         body {
             background-color: #060e1a;
-            color: white;
+            color: #cbd5e1;
             font-family: 'Outfit', sans-serif;
         }
         h1 {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 30px;
-            letter-spacing: 4px;
+            font-size: 20px;
+            letter-spacing: 2px;
             color: #00b0ff;
             font-weight: 400;
             text-transform: uppercase;
@@ -54,7 +54,7 @@
         .desk {
             position: relative;
             width: 100%;
-            height: 50px;
+            height: 70px;
             background: #0F172A;
             border: 2px solid #64748B;
             color: #94A3B8;
@@ -72,14 +72,14 @@
         .desks {
             display: grid;
             grid-template-columns: repeat(12, minmax(0, 1fr));
-            grid-template-rows: 10px repeat(6, 50px) 10px;
+            grid-template-rows: 30px repeat(6, 70px) 30px;
             gap: 8px;
             border: 2px solid #1E88C7;
             border-radius: 8px;
             background: #0A1420;
-            padding: 0 14px;
+            padding: 12px 20px;
             width: 100%;
-            max-width: 720px;
+            max-width: 1100px;
             margin: 0 auto;
         }
         
@@ -128,7 +128,7 @@
         }
         .door::before { left: 0;  border-radius: 0 100% 0 0; }
         .door::after  { right: 0; border-radius: 100% 0 0 0; }
-        
+
         .iaqs, .mc-status {
             display: flex;
             gap: 16px;
@@ -146,6 +146,11 @@
             height: 10px;
             border-radius: 50%;
         }
+        .dot.line {
+            width: 22px;
+            height: 6px;
+            border-radius: 1px;
+        }
         .legend-row {
             display: flex;
             align-items: center;
@@ -156,6 +161,7 @@
         .bar { height: 4px; background: #ffffff0a; border-radius: 2px; overflow: hidden; }
         .bar div { height: 100%; border-radius: 2px; background: #EF4444; transition: width .4s; }
         .note { font-size: 11px; color: #ffffff70; margin: 10px 0 0; }
+
     </style>
 </head> 
 
@@ -163,7 +169,7 @@
     <h1>Εργαστήριο 4.9</h1>
     <div class="container-fluid">
         <div class="row">
-            <div class="col-12 col-lg-8">
+            <div class="col-12 col-lg-9">
                 <div class="section">
                     <h2>Θέσεις Εργαστηρίου</h2>
                     <p id="connection-status-desks"></p>
@@ -183,7 +189,7 @@
                     <div class="desks" id="desks"></div>
                 </div> 
             </div>
-            <div class="col-12 col-lg-4">
+            <div class="col-12 col-lg-3">
                 <div class="section">
                     <h2>Σταθμός</h2>
                     <div id="station"><p class="note">Επιλέξτε μια θέση για λεπτομέρειες</p></div>
@@ -193,7 +199,7 @@
                     <div class="legend-row"><span class="dot" style="background:#22C55E"></span> Ελεύθερη</div>
                     <div class="legend-row"><span class="dot" style="background:#EF4444"></span> Κατειλημμένη</div>
                     <div class="legend-row"><span class="dot" style="background:#64748B"></span> Χωρίς δεδομένα</div>
-                    <div class="legend-row"><span class="dot" style="background:#EF4444"></span> Πόρτα/Παράθυρο κλειστό</div>
+                    <div class="legend-row"><span class="dot line" style="background:#EF4444"></span> Πόρτα/Παράθυρο κλειστό</div>
                     <div class="legend-row"><span class="dot" style="background:#22C55E"></span> Πόρτα/Παράθυρο ανοιχτό</div>
                 </div>
                 <div class="section">
