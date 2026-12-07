@@ -17,7 +17,17 @@ async def get_timeseries(device_id, key, token, **params):
         response.raise_for_status()
         return response.json().get(key, [])
 
+async def get_attributes(device_id, token, keys):
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        response = await client.get(
+            f"{TB_HOST}/api/plugins/telemetry/DEVICE/{device_id}/values/attributes/CLIENT_SCOPE",
+            params={"keys": keys},
+            headers={"X-Authorization": f"Bearer {token}"},
+        )
+        response.raise_for_status()
+        return {a["key"]: a["value"] for a in response.json()}
 # Ποιο key μετράει κάθε τύπος συσκευής
+
 def key_for(label):
 
     if "Desk" in label:
@@ -52,6 +62,16 @@ async def first_last_report():
         last_txt = fmt(last[0]["ts"]) if last else "-"
         last_value = last[0]["value"] if last else "-"
         print(f"{label:22} {first_txt:17} {last_txt:17} {last_value}")
+
+async def models_report():
+    token = await get_thingsboard_token()
+    devices = await get_group_devices(LAB_GROUP_ID, token)
+
+    for d in devices:
+        attrs = await get_attributes(d["id"]["id"], token, "devModel,devPosition")
+        model = attrs.get("devModel", "-")
+        position = attrs.get("devPosition", "-")
+        print(f"{d['label']:22} {model:8} {position}")
 
 async def day_report(device_id, key, token, day):
     start = datetime(day.year, day.month, day.day, 0, 0, tzinfo=ATHENS)
@@ -105,9 +125,10 @@ async def gaps_report(device_id, key, token, min_per_day):
 
 async def main():
     token = await get_thingsboard_token()
-    await gaps_report("8e319610-00cf-11f0-ab2a-1bdcb487461d", "co2", token, 140)       # IAQ-1
-    await gaps_report("dfc98950-00d0-11f0-ab2a-1bdcb487461d", "co2", token, 140)       # IAQ-2
-    await gaps_report("8ae4d8c0-0253-11f0-ab2a-1bdcb487461d", "occupancy", token, 1)   # Desk-12
+    #await gaps_report("8e319610-00cf-11f0-ab2a-1bdcb487461d", "co2", token, 140)       # IAQ-1
+    #await gaps_report("dfc98950-00d0-11f0-ab2a-1bdcb487461d", "co2", token, 140)       # IAQ-2
+    #await gaps_report("8ae4d8c0-0253-11f0-ab2a-1bdcb487461d", "occupancy", token, 1)   # Desk-12
+    await models_report()
     # day = date(2026, 11, 26)
     # await day_report("8ae4d8c0-0253-11f0-ab2a-1bdcb487461d", "occupancy", token, day)
     # await day_report("8e319610-00cf-11f0-ab2a-1bdcb487461d", "co2", token, day)
