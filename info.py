@@ -139,8 +139,8 @@ async def main():
     #await gaps_report("dfc98950-00d0-11f0-ab2a-1bdcb487461d", "co2", token, 140)       # IAQ-2
     #await gaps_report("8ae4d8c0-0253-11f0-ab2a-1bdcb487461d", "occupancy", token, 1)   # Desk-12
     await models_report()
-    start = datetime(2026, 4, 1, tzinfo=ATHENS)
-    end = datetime(2026, 7, 20, tzinfo=ATHENS)
+    start = datetime(2025, 7, 10, tzinfo=ATHENS)
+    end = datetime(2025, 7, 20, tzinfo=ATHENS)
     await battery_report("8e319610-00cf-11f0-ab2a-1bdcb487461d", token, start, end)   # IAQ-1
     await battery_report("dfc98950-00d0-11f0-ab2a-1bdcb487461d", token, start, end)   # IAQ-2
     # day = date(2026, 11, 26)
