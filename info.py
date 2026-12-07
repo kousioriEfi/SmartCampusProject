@@ -123,12 +123,26 @@ async def gaps_report(device_id, key, token, min_per_day):
     for day, n in problems:
         print(f"  {day:%d/%m/%Y} {day:%a}  {n}")
 
+async def battery_report(device_id, token, start, end):
+    rows = await get_timeseries(device_id, "battery", token,
+                                startTs=int(start.timestamp() * 1000),
+                                endTs=int(end.timestamp() * 1000),
+                                interval=86400000, agg="MIN", limit=10000)
+
+    print(f"\nΜπαταρία από {start:%d/%m/%Y} έως {end:%d/%m/%Y}")
+    for r in sorted(rows, key=lambda r: r["ts"]):
+        print(f"  {fmt(r['ts'])[:10]}  {r['value']}%")
+
 async def main():
     token = await get_thingsboard_token()
     #await gaps_report("8e319610-00cf-11f0-ab2a-1bdcb487461d", "co2", token, 140)       # IAQ-1
     #await gaps_report("dfc98950-00d0-11f0-ab2a-1bdcb487461d", "co2", token, 140)       # IAQ-2
     #await gaps_report("8ae4d8c0-0253-11f0-ab2a-1bdcb487461d", "occupancy", token, 1)   # Desk-12
     await models_report()
+    start = datetime(2026, 4, 1, tzinfo=ATHENS)
+    end = datetime(2026, 7, 20, tzinfo=ATHENS)
+    await battery_report("8e319610-00cf-11f0-ab2a-1bdcb487461d", token, start, end)   # IAQ-1
+    await battery_report("dfc98950-00d0-11f0-ab2a-1bdcb487461d", token, start, end)   # IAQ-2
     # day = date(2026, 11, 26)
     # await day_report("8ae4d8c0-0253-11f0-ab2a-1bdcb487461d", "occupancy", token, day)
     # await day_report("8e319610-00cf-11f0-ab2a-1bdcb487461d", "co2", token, day)
