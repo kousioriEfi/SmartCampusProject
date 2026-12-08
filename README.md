@@ -13,9 +13,9 @@ The code currently in the repository is an early prototype and a data-research s
 
 ## Architecture
 
-![Component diagram](docs/images/architecture-component.png)
+![Component diagram](docs/images/Architecture-component.png)
 
-![Deployment diagram](docs/images/architecture-deployment.png)
+![Deployment diagram](docs/images/Architecture-deployment.png)
 
 Grey components are planned for a later version (login and consent).
 
