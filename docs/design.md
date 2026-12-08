@@ -265,10 +265,20 @@
   - Kotlin Multiplatform: https://developer.android.com/kotlin/multiplatform
   - iOS background tasks: https://developer.apple.com/documentation/uikit/using-background-tasks-to-update-your-app
 
+  
+  ### Διαγράμματα
+  **Component:** ποια κομμάτια υπάρχουν και πώς επικοινωνούν.
+  ![Component diagram](images/architecture-component.png)
+
+  **Deployment:** σε ποιο μηχάνημα τρέχει το καθένα.
+  ![Deployment diagram](images/architecture-deployment.png)
+
+  Γκρι: από το Flavor 2 (login + συγκατάθεση).
+
   ## Ανοιχτά θέματα σχεδίασης
   - [x] Βάρη των 4 υλικών του pressure index (πρώτη εκδοχή)
   - [ ] Όρια κατηγοριών (χαμηλό/μέτριο/υψηλό), έλεγχος με πραγματικά δεδομένα
   - [x] Τεχνολογία για το mobile app
-  - [ ] Διάγραμμα αρχιτεκτονικής
+  - [x] Διάγραμμα αρχιτεκτονικής (component + deployment)
   - [ ] Αν υπάρχει API για το φοιτητολόγιο και τι επιστρέφει το login (αναμονή απάντησης κ. Κουσιουρή)
   - [ ] Ελάχιστο ποσοστό ημερών με δεδομένα για να υπολογιστεί ο δείκτης μιας ώρας
