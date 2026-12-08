@@ -268,10 +268,10 @@
   
   ### Διαγράμματα
   **Component:** ποια κομμάτια υπάρχουν και πώς επικοινωνούν.
-  ![Component diagram](images/architecture-component.png)
+  ![Component diagram](images/Architecture-Component.png)
 
   **Deployment:** σε ποιο μηχάνημα τρέχει το καθένα.
-  ![Deployment diagram](images/architecture-deployment.png)
+  ![Deployment diagram](images/Architecture-Deployment.png)
 
   Γκρι: από το Flavor 2 (login + συγκατάθεση).
 
