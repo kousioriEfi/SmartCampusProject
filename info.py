@@ -2,20 +2,10 @@ import asyncio
 import httpx
 from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
-from thingsboard_client import get_thingsboard_token, get_group_devices, LAB_GROUP_ID,TB_HOST
+from thingsboard_client import get_thingsboard_token, get_group_devices, LAB_GROUP_ID,TB_HOST, get_timeseries
+from info import get_timeseries
 
 ATHENS = ZoneInfo("Europe/Athens")
-
-# Γενική συνάρτηση: ζητάει ιστορικό για μία συσκευή και ένα key
-async def get_timeseries(device_id, key, token, **params):
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        response = await client.get(
-            f"{TB_HOST}/api/plugins/telemetry/DEVICE/{device_id}/values/timeseries",
-            params={"keys": key, "useStrictDataTypes": "true", **params},
-            headers={"X-Authorization": f"Bearer {token}"},
-        )
-        response.raise_for_status()
-        return response.json().get(key, [])
 
 async def get_attributes(device_id, token, keys):
     async with httpx.AsyncClient(timeout=30.0) as client:
@@ -133,16 +123,20 @@ async def battery_report(device_id, token, start, end):
     for r in sorted(rows, key=lambda r: r["ts"]):
         print(f"  {fmt(r['ts'])[:10]}  {r['value']}%")
 
+
+
+
+
 async def main():
     token = await get_thingsboard_token()
     #await gaps_report("8e319610-00cf-11f0-ab2a-1bdcb487461d", "co2", token, 140)       # IAQ-1
     #await gaps_report("dfc98950-00d0-11f0-ab2a-1bdcb487461d", "co2", token, 140)       # IAQ-2
     #await gaps_report("8ae4d8c0-0253-11f0-ab2a-1bdcb487461d", "occupancy", token, 1)   # Desk-12
-    await models_report()
+    #await models_report()
     start = datetime(2025, 7, 10, tzinfo=ATHENS)
     end = datetime(2025, 7, 20, tzinfo=ATHENS)
-    await battery_report("8e319610-00cf-11f0-ab2a-1bdcb487461d", token, start, end)   # IAQ-1
-    await battery_report("dfc98950-00d0-11f0-ab2a-1bdcb487461d", token, start, end)   # IAQ-2
+    #await battery_report("8e319610-00cf-11f0-ab2a-1bdcb487461d", token, start, end)   # IAQ-1
+    #await battery_report("dfc98950-00d0-11f0-ab2a-1bdcb487461d", token, start, end)   # IAQ-2
     # day = date(2026, 11, 26)
     # await day_report("8ae4d8c0-0253-11f0-ab2a-1bdcb487461d", "occupancy", token, day)
     # await day_report("8e319610-00cf-11f0-ab2a-1bdcb487461d", "co2", token, day)

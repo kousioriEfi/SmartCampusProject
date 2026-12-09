@@ -135,3 +135,14 @@ async def get_all_mc_readings() -> list:
         })
 
     return results
+
+# Γενική συνάρτηση: ζητάει ιστορικό για μία συσκευή και ένα key
+async def get_timeseries(device_id, key, token, **params):
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        response = await client.get(
+            f"{TB_HOST}/api/plugins/telemetry/DEVICE/{device_id}/values/timeseries",
+            params={"keys": key, "useStrictDataTypes": "true", **params},
+            headers={"X-Authorization": f"Bearer {token}"},
+        )
+        response.raise_for_status()
+        return response.json().get(key, [])
