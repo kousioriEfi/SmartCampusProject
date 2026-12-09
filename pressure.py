@@ -14,6 +14,7 @@ async def main():
     interval = 60 * 60 * 1000
     start = datetime(2026, 12, 7, tzinfo=ATHENS)
     end= datetime(2026, 12, 8, tzinfo=ATHENS)
+
     for device in iaq_devices:
         device_id = device["id"]["id"]
         label = device["label"]
@@ -21,9 +22,14 @@ async def main():
         average = await get_timeseries(device_id, key, token,
                                         startTs=int(start.timestamp() * 1000),
                                         endTs=int(end.timestamp() * 1000),
-                                        interval = interval, agg="AVG", limit=10000)
-        for row in average:
-            ts = row["ts"]-(interval/2)
+                                        interval = interval, agg="NONE", limit=10000)
+        counts = [0] * 24
+        for row in sorted(average, key=lambda row: row["ts"]):
+            ts = row["ts"]
             value = row["value"]
-            print(datetime.fromtimestamp(ts / 1000, ATHENS).strftime("%H:%M"),round(value))
+            hour = datetime.fromtimestamp(ts / 1000, ATHENS).hour
+            if value >= 1000:
+                counts[hour] += 1
+        for hour in range(24):
+            print(f"{hour:02d}:00  {counts[hour] * 10} λεπτά")
 asyncio.run(main())
