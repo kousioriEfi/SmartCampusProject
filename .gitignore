@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 .env
 τεστ
+devices.csv
+last_sync.json

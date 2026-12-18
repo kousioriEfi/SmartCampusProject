@@ -1,9 +1,11 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
 import asyncio
 import httpx
 from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
 from thingsboard_client import get_thingsboard_token, get_group_devices, LAB_GROUP_ID,TB_HOST, get_timeseries
-from info import get_timeseries
 
 ATHENS = ZoneInfo("Europe/Athens")
 
