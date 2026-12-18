@@ -1,0 +1,355 @@
+{
+  "ruleChain": {
+    "name": "SCS_Usual_Profile",
+    "type": "CORE",
+    "firstRuleNodeId": null,
+    "root": false,
+    "debugMode": false,
+    "configuration": null,
+    "additionalInfo": {
+      "description": "SCS_Usual_Profile: once a day, builds weekday x hour averages from the last 28 days"
+    }
+  },
+  "metadata": {
+    "version": 23,
+    "firstNodeIndex": null,
+    "nodes": [
+      {
+        "type": "org.thingsboard.rule.engine.debug.TbMsgGeneratorNode",
+        "name": "Every day",
+        "debugSettings": {
+          "failuresEnabled": true,
+          "allEnabled": false,
+          "allEnabledUntil": 1797536335364
+        },
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 2,
+        "configuration": {
+          "msgCount": 0,
+          "periodInSeconds": 86400,
+          "scriptLang": "TBEL",
+          "jsScript": "var msg = { temp: 42, humidity: 77 };\nvar metadata = { data: 40 };\nvar msgType = \"POST_TELEMETRY_REQUEST\";\n\nreturn { msg: msg, metadata: metadata, msgType: msgType };",
+          "tbelScript": "var msg = {};\r\nreturn { msg: msg, metadata: {}, msgType: \"POST_TELEMETRY_REQUEST\" };",
+          "originatorId": "8440da60-fa26-11f1-868f-914cfb2d8a91",
+          "originatorType": "ASSET"
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 34,
+          "layoutY": 274
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.metadata.TbGetTelemetryNode",
+        "name": "Read occupancy",
+        "debugSettings": {
+          "failuresEnabled": true,
+          "allEnabled": false,
+          "allEnabledUntil": 1797536335364
+        },
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 2,
+        "configuration": {
+          "latestTsKeyNames": [
+            "avg_occupancy"
+          ],
+          "aggregation": "NONE",
+          "fetchMode": "ALL",
+          "orderBy": "ASC",
+          "limit": 1000,
+          "useMetadataIntervalPatterns": false,
+          "startIntervalPattern": "${fetchStart}",
+          "endIntervalPattern": "${fetchEnd}",
+          "startInterval": 28,
+          "startIntervalTimeUnit": "DAYS",
+          "endInterval": 1,
+          "endIntervalTimeUnit": "SECONDS"
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 315,
+          "layoutY": 225
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "Build Profile",
+        "debugSettings": {
+          "failuresEnabled": true,
+          "allEnabled": false,
+          "allEnabledUntil": 1797536335364
+        },
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return {msg: msg, metadata: metadata, msgType: msgType};",
+          "tbelScript": "var HOUR = 3600000L;\r\nvar DAY = 86400000L;\r\nvar OFFSET = 2L * HOUR;\r\nvar keys = [\"avg_occupancy\", \"avg_co2\", \"min_over_80\", \"min_over_1000\", \"avg_temperature\", \"avg_humidity\"];\r\nvar out = {};\r\nforeach (k : keys) {\r\n  var raw = metadata.get(k);\r\n  var sums = {};\r\n  var counts = {};\r\n  if (raw != null) {\r\n    var pts = JSON.parse(raw);\r\n    foreach (p : pts) {\r\n        var local = p.ts.longValue() + OFFSET;\r\n        var day = (Math.round((local - (local % DAY)) / DAY) + 3L) % 7L;\r\n        var hour = Math.round(((local % DAY) - (local % HOUR)) / HOUR);\r\n        var slot = \"\" + day + \"_\" + hour;\r\n        var v = parseDouble(\"\" + p.value);\r\n        if (sums.get(slot) == null) { sums.put(slot, 0.0); counts.put(slot, 0); }\r\n      sums.put(slot, sums.get(slot) + v);\r\n      counts.put(slot, counts.get(slot) + 1);\r\n    }\r\n  }\r\n  var avg = {};\r\n  foreach (slot : sums.keySet()) {\r\n    avg.put(slot, sums.get(slot) / counts.get(slot));\r\n  }\r\n  if (raw != null) { out.put(\"profile_\" + k, JSON.stringify(avg)); }}\r\nreturn { msg: out, metadata: metadata, msgType: \"POST_ATTRIBUTES_REQUEST\" };"
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 598,
+          "layoutY": 282
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.telemetry.TbMsgAttributesNode",
+        "name": "Save profile",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 3,
+        "configuration": {
+          "processingSettings": {
+            "type": "ON_EVERY_MESSAGE"
+          },
+          "scope": "SERVER_SCOPE",
+          "notifyDevice": false,
+          "sendAttributesUpdatedNotification": false,
+          "updateAttributesOnlyOnValueChange": true
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 899,
+          "layoutY": 280
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.metadata.TbGetTelemetryNode",
+        "name": "Read over1000",
+        "debugSettings": {
+          "failuresEnabled": true,
+          "allEnabled": false,
+          "allEnabledUntil": 0
+        },
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 2,
+        "configuration": {
+          "latestTsKeyNames": [
+            "min_over_1000"
+          ],
+          "aggregation": "NONE",
+          "fetchMode": "ALL",
+          "orderBy": "ASC",
+          "limit": 1000,
+          "useMetadataIntervalPatterns": false,
+          "startIntervalPattern": "${fetchStart}",
+          "endIntervalPattern": "${fetchEnd}",
+          "startInterval": 28,
+          "startIntervalTimeUnit": "DAYS",
+          "endInterval": 1,
+          "endIntervalTimeUnit": "SECONDS"
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 316,
+          "layoutY": 298
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.metadata.TbGetTelemetryNode",
+        "name": "Read over80",
+        "debugSettings": {
+          "failuresEnabled": true,
+          "allEnabled": false,
+          "allEnabledUntil": 0
+        },
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 2,
+        "configuration": {
+          "latestTsKeyNames": [
+            "min_over_80"
+          ],
+          "aggregation": "NONE",
+          "fetchMode": "ALL",
+          "orderBy": "ASC",
+          "limit": 1000,
+          "useMetadataIntervalPatterns": false,
+          "startIntervalPattern": "${fetchStart}",
+          "endIntervalPattern": "${fetchEnd}",
+          "startInterval": 28,
+          "startIntervalTimeUnit": "DAYS",
+          "endInterval": 1,
+          "endIntervalTimeUnit": "SECONDS"
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 317,
+          "layoutY": 145
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.metadata.TbGetTelemetryNode",
+        "name": "Read co2",
+        "debugSettings": {
+          "failuresEnabled": true,
+          "allEnabled": false,
+          "allEnabledUntil": 0
+        },
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 2,
+        "configuration": {
+          "latestTsKeyNames": [
+            "avg_co2"
+          ],
+          "aggregation": "NONE",
+          "fetchMode": "ALL",
+          "orderBy": "ASC",
+          "limit": 1000,
+          "useMetadataIntervalPatterns": false,
+          "startIntervalPattern": "${fetchStart}",
+          "endIntervalPattern": "${fetchEnd}",
+          "startInterval": 28,
+          "startIntervalTimeUnit": "DAYS",
+          "endInterval": 1,
+          "endIntervalTimeUnit": "SECONDS"
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 316,
+          "layoutY": 63
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.metadata.TbGetTelemetryNode",
+        "name": "Read temperature",
+        "debugSettings": {
+          "failuresEnabled": true,
+          "allEnabled": false,
+          "allEnabledUntil": 0
+        },
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 2,
+        "configuration": {
+          "latestTsKeyNames": [
+            "avg_temperature"
+          ],
+          "aggregation": "NONE",
+          "fetchMode": "ALL",
+          "orderBy": "ASC",
+          "limit": 1000,
+          "useMetadataIntervalPatterns": false,
+          "startIntervalPattern": "${fetchStart}",
+          "endIntervalPattern": "${fetchEnd}",
+          "startInterval": 28,
+          "startIntervalTimeUnit": "DAYS",
+          "endInterval": 1,
+          "endIntervalTimeUnit": "SECONDS"
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 318,
+          "layoutY": 370
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.metadata.TbGetTelemetryNode",
+        "name": "Read humidity",
+        "debugSettings": {
+          "failuresEnabled": true,
+          "allEnabled": false,
+          "allEnabledUntil": 0
+        },
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 2,
+        "configuration": {
+          "latestTsKeyNames": [
+            "avg_humidity"
+          ],
+          "aggregation": "NONE",
+          "fetchMode": "ALL",
+          "orderBy": "ASC",
+          "limit": 1000,
+          "useMetadataIntervalPatterns": false,
+          "startIntervalPattern": "${fetchStart}",
+          "endIntervalPattern": "${fetchEnd}",
+          "startInterval": 28,
+          "startIntervalTimeUnit": "DAYS",
+          "endInterval": 1,
+          "endIntervalTimeUnit": "SECONDS"
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 322,
+          "layoutY": 450
+        }
+      }
+    ],
+    "connections": [
+      {
+        "fromIndex": 0,
+        "toIndex": 1,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 4,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 5,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 6,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 7,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 8,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 1,
+        "toIndex": 2,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 2,
+        "toIndex": 3,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 4,
+        "toIndex": 2,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 5,
+        "toIndex": 2,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 6,
+        "toIndex": 2,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 7,
+        "toIndex": 2,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 8,
+        "toIndex": 2,
+        "type": "Success"
+      }
+    ],
+    "ruleChainConnections": null
+  }
+}
