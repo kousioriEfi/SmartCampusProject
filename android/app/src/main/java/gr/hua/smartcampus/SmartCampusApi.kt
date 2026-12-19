@@ -1,0 +1,7 @@
+package gr.hua.smartcampus
+import retrofit2.http.GET
+
+interface SmartCampusApi {
+    @GET("rooms/4.9/now")
+    suspend fun getNow(): Map<String, List<Reading>>
+}
