@@ -59,3 +59,12 @@ async def get_latest(entity_id, keys, token, entity_type="DEVICE", **params):
         )
         response.raise_for_status()
         return response.json()
+
+async def get_attributes(entity_id, token, entity_type="DEVICE"):
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        response = await client.get(
+            f"{TB_HOST}/api/plugins/telemetry/{entity_type}/{entity_id}/values/attributes/SERVER_SCOPE",
+            headers={"X-Authorization": f"Bearer {token}"},
+        )
+        response.raise_for_status()
+        return response.json()
