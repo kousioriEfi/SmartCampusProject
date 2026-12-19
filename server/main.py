@@ -29,7 +29,7 @@ async def room_now():
     data = await get_latest(ROOM_ASSET_ID, NOW_KEYS, token, entity_type="ASSET")
     return data
 
-@app.get("/rooms/4.9/profile")
+@app.get("/rooms/4.9/usual")
 async def room_profile():
     token = await get_thingsboard_token()
     data = await get_attributes(ROOM_ASSET_ID, token, entity_type="ASSET")
