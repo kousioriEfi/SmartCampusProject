@@ -1,4 +1,5 @@
-package gr.hua.smartcampus
+package gr.hua.smartcampus.data
+
 import retrofit2.http.GET
 
 interface SmartCampusApi {

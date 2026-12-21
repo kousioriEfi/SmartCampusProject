@@ -1,4 +1,4 @@
-package gr.hua.smartcampus
+package gr.hua.smartcampus.ui.now
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import gr.hua.smartcampus.data.Reading
 
 val Green = Color(0xFF22C55E)
 val Red = Color(0xFFEF4444)

@@ -1,4 +1,4 @@
-package gr.hua.smartcampus
+package gr.hua.smartcampus.data
 
 data class Reading(
     val ts: Long,
