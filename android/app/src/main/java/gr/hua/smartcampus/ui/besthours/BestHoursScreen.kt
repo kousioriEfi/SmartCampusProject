@@ -26,15 +26,39 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
             error = e.message
         }
     }
-    when{
+    when {
         error != null -> Text("Σφάλμα: $error")
         data == null -> Text("Φόρτωση...")
-        else->{
-            val weight1= data!!.weight_min_over_80
-            val weight2= data!!.weight_avg_co2
-            val weight3= data!!.weight_avg_occupancy
-            val weight4= data!!.weight_min_over_1000
-            Text("Βάρη: $weight1, $weight2, $weight3, $weight4", modifier = modifier.padding(16.dp))        }
-    }
+        else -> {
+            val weight1 = data!!.weight_min_over_80
+            val weight2 = data!!.weight_avg_co2
+            val weight3 = data!!.weight_avg_occupancy
+            val weight4 = data!!.weight_min_over_1000
+            Text(
+                "Δευτέρα 12:00: ${pressureIndex(data!!, "0_12")}",
+                modifier = modifier.padding(16.dp)
+            )
 
+        }
+
+    }
+}
+fun pressureIndex(usual: Usual, key: String): Double {
+    // 1. Τα 4 υλικά για αυτή τη μέρα+ώρα
+    val over80 = usual.profile_min_over_80[key] ?: 0.0
+    val over1000 = usual.profile_min_over_1000[key] ?: 0.0
+    val co2 = usual.profile_avg_co2[key] ?: 0.0
+    val occupancy = usual.profile_avg_occupancy[key] ?: 0.0
+
+    // 2. Κανονικοποίηση σε 0–1 (πίνακας στο SmartCampusDesign)
+    val n80 = over80 / 60
+    val n1000 = over1000 / 60
+    val nCo2 = ((co2 - 440) / (1000 - 440)).coerceIn(0.0, 1.0)
+    val nOcc = occupancy
+
+    // 3. Βάρη × υλικά, άθροισμα
+    return usual.weight_min_over_80 * n80 +
+            usual.weight_min_over_1000 * n1000 +
+            usual.weight_avg_co2 * nCo2 +
+            usual.weight_avg_occupancy * nOcc
 }
