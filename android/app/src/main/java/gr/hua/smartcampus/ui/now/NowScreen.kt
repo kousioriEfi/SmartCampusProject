@@ -26,18 +26,23 @@ import gr.hua.smartcampus.ui.components.Banner
 import gr.hua.smartcampus.ui.components.Metric
 import gr.hua.smartcampus.ui.components.Pill
 import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.collections.filterKeys
 
 @Composable
 fun NowScreen(modifier: Modifier = Modifier.Companion) {
     var data by remember { mutableStateOf<Map<String, List<Reading>>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var updated by remember { mutableStateOf("–") }
 
     LaunchedEffect(Unit) {
         while (true) {
             try {
                 data = ApiClient.api.getNow()
                 error = null
+                updated = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
             } catch (e: Exception) {
                 error = e.message
             }
@@ -80,17 +85,14 @@ fun NowScreen(modifier: Modifier = Modifier.Companion) {
                 if (pm == 2) {
                     Banner(Red, "Υψηλά σωματίδια", "Τα σωματίδια (PM) είναι πάνω από το υψηλό όριο.")
                 }
+                HeroCard(free, desks.size, updated)
                 // Κάρτα 1: Θέσεις
                 Card(shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("Θέσεις", style = MaterialTheme.typography.titleMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Pill(Green, "$free ελεύθερες")
-                            Pill(Red, "$occupied πιασμένες")
-                        }
+                        Text("Χάρτης αίθουσας", style = MaterialTheme.typography.titleMedium)
                         RoomMap(data!!)
                     }
                 }
