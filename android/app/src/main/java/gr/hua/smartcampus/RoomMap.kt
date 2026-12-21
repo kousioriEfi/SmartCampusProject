@@ -28,7 +28,12 @@ fun deskPosition(i: Int): Pair<Int, Int> = when {
 @Composable
 fun RoomMap(data: Map<String, List<Reading>>) {
     val cells = (1..32).associateBy { deskPosition(it) }
-
+    val openings = mapOf(
+        Pair(1, 5) to "mc4",
+        Pair(1, 8) to "mc3",
+        Pair(1, 10) to "mc2",
+        Pair(8, 11) to "mc1"
+    )
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -48,28 +53,70 @@ fun RoomMap(data: Map<String, List<Reading>>) {
             ) {
                 for (col in 1..12) {
                     val desk = cells[Pair(row, col)]
-                    if (desk == null) {
-                        Spacer(Modifier.weight(1f).height(h))
-                    } else {
-                        val value = data["occupancy_desk$desk"]?.firstOrNull()?.value
-                        val color = when (value) {
-                            0.0 -> Green
-                            1.0 -> Red
-                            else -> Grey
+                    val opening = openings[Pair(row, col)]   // ΝΕΟ
+
+                    when {                                    // ΝΕΟ: αντί για if/else
+                        desk != null -> {
+                            val value = data["occupancy_desk$desk"]?.firstOrNull()?.value
+                            val color = when (value) {
+                                0.0 -> Green
+                                1.0 -> Red
+                                else -> Grey
+                            }
+                            val north = desk <= 5 || desk in 15..23
+
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                if (north) Chair(color)
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(h)
+                                        .background(color.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
+                                        .border(2.dp, color, RoundedCornerShape(4.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("$desk", color = color, fontSize = 9.sp)
+                                }
+                                if (!north) Chair(color)
+                            }
                         }
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(h)
-                                .background(color.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
-                                .border(2.dp, color, RoundedCornerShape(4.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("$desk", color = color, fontSize = 9.sp)
+                        opening != null -> {                  // ΝΕΟ: παράθυρο ή πόρτα
+                            val value = data["magnet_status_$opening"]?.firstOrNull()?.value
+                            val color = when (value) {
+                                0.0 -> Red
+                                1.0 -> Green
+                                else -> Grey
+                            }
+                            val width = if (opening == "mc1") 2f else 1f
+                            Box(
+                                modifier = Modifier
+                                    .weight(width)
+                                    .height(h)
+                                    .background(color.copy(alpha = 0.15f))
+                                    .border(2.dp, color)
+                            )
                         }
+                        row == 8 && col == 12 -> {            // ΝΕΟ
+                            // την πιάνει ήδη η πόρτα
+                        }
+                        else -> Spacer(Modifier.weight(1f).height(h))
                     }
                 }
             }
         }
     }
+}
+@Composable
+fun Chair(color: Color) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth(0.6f)
+            .height(6.dp)
+            .background(color.copy(alpha = 0.15f), RoundedCornerShape(3.dp))
+            .border(1.5.dp, color, RoundedCornerShape(3.dp))
+    )
 }
