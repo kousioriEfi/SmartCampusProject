@@ -17,6 +17,7 @@ val Green = Color(0xFF22C55E)
 val Red = Color(0xFFEF4444)
 val Grey = Color(0xFF64748B)
 
+val Yellow = Color(0xFFEAB308)
 // Ίδια λογική με το lab1.html: (σειρά, στήλη) για κάθε θρανίο
 fun deskPosition(i: Int): Pair<Int, Int> = when {
     i <= 5 -> Pair(2, i + 5)
@@ -54,9 +55,9 @@ fun RoomMap(data: Map<String, List<Reading>>) {
             ) {
                 for (col in 1..12) {
                     val desk = cells[Pair(row, col)]
-                    val opening = openings[Pair(row, col)]   // ΝΕΟ
+                    val opening = openings[Pair(row, col)]
 
-                    when {                                    // ΝΕΟ: αντί για if/else
+                    when {
                         desk != null -> {
                             val value = data["occupancy_desk$desk"]?.firstOrNull()?.value
                             val color = when (value) {
@@ -85,7 +86,7 @@ fun RoomMap(data: Map<String, List<Reading>>) {
                                 if (!north) Chair(color)
                             }
                         }
-                        opening != null -> {                  // ΝΕΟ: παράθυρο ή πόρτα
+                        opening != null -> {
                             val value = data["magnet_status_$opening"]?.firstOrNull()?.value
                             val color = when (value) {
                                 0.0 -> Red

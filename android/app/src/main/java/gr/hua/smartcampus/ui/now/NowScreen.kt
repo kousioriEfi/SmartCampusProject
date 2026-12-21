@@ -24,6 +24,7 @@ import gr.hua.smartcampus.data.ApiClient
 import gr.hua.smartcampus.data.Reading
 import gr.hua.smartcampus.ui.components.Metric
 import gr.hua.smartcampus.ui.components.Pill
+import kotlinx.coroutines.delay
 import kotlin.collections.filterKeys
 
 @Composable
@@ -32,10 +33,14 @@ fun NowScreen(modifier: Modifier = Modifier.Companion) {
     var error by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
-        try {
-            data = ApiClient.api.getNow()
-        } catch (e: Exception) {
-            error = e.message
+        while (true) {
+            try {
+                data = ApiClient.api.getNow()
+                error = null
+            } catch (e: Exception) {
+                error = e.message
+            }
+            delay(30_000)
         }
     }
 
@@ -85,9 +90,9 @@ fun NowScreen(modifier: Modifier = Modifier.Companion) {
                     ) {
                         Text("Ποιότητα αέρα", style = MaterialTheme.typography.titleMedium)
                         Row(Modifier.fillMaxWidth()) {
-                            Metric("CO₂ ppm", co2?.let { "%.0f".format(it) } ?: "–", Modifier.weight(1f))
-                            Metric("°C", temp?.let { "%.1f".format(it) } ?: "–", Modifier.weight(1f))
-                            Metric("% υγρασία", hum?.let { "%.0f".format(it) } ?: "–", Modifier.weight(1f))
+                            Metric("CO₂ ppm", co2?.let { "%.0f".format(it) } ?: "–", Modifier.weight(1f), co2Level(co2))
+                            Metric("°C", temp?.let { "%.1f".format(it) } ?: "–", Modifier.weight(1f), tempLevel(temp))
+                            Metric("% υγρασία", hum?.let { "%.0f".format(it) } ?: "–", Modifier.weight(1f), humLevel(hum))
                         }
                         Text(
                             "Μέσος όρος 2 αισθητήρων",
@@ -106,4 +111,24 @@ private fun avg(data: Map<String, List<Reading>>, a: String, b: String): Double?
         data[b]?.firstOrNull()?.value as? Double
     )
     return if (values.isEmpty()) null else values.average()
+}
+private fun co2Level(v: Double?) = when {
+    v == null -> null
+    v < 800 -> "Καλό" to Green
+    v <= 1200 -> "Μέτριο" to Yellow
+    else -> "Υψηλό" to Red
+}
+
+private fun tempLevel(v: Double?) = when {
+    v == null -> null
+    v < 20 -> "Δροσερό" to Yellow
+    v <= 26 -> "Άνετο" to Green
+    else -> "Ζεστό" to Red
+}
+
+private fun humLevel(v: Double?) = when {
+    v == null -> null
+    v < 30 -> "Ξηρό" to Yellow
+    v <= 60 -> "Άνετο" to Green
+    else -> "Υγρό" to Red
 }
