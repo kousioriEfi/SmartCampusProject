@@ -2,8 +2,12 @@ package gr.hua.smartcampus.ui.now
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,6 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import gr.hua.smartcampus.data.ApiClient
 import gr.hua.smartcampus.data.Reading
+import gr.hua.smartcampus.ui.components.Metric
+import gr.hua.smartcampus.ui.components.Pill
 import kotlin.collections.filterKeys
 
 @Composable
@@ -34,7 +40,9 @@ fun NowScreen(modifier: Modifier = Modifier.Companion) {
     }
 
     Column(
-        modifier = modifier.padding(16.dp),
+        modifier = modifier
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
@@ -48,18 +56,54 @@ fun NowScreen(modifier: Modifier = Modifier.Companion) {
             else -> {
                 val desks = data!!.filterKeys { it.startsWith("occupancy_desk") }
                 val free = desks.count { it.value.firstOrNull()?.value == 0.0 }
-                Card(shape = RoundedCornerShape(24.dp)) {
+                val occupied = desks.count { it.value.firstOrNull()?.value == 1.0 }
+
+                val co2 = avg(data!!, "co2_iaq1", "co2_iaq2")
+                val temp = avg(data!!, "temperature_iaq1", "temperature_iaq2")
+                val hum = avg(data!!, "humidity_iaq1", "humidity_iaq2")
+
+                // Κάρτα 1: Θέσεις
+                Card(shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text("Θέσεις", style = MaterialTheme.typography.titleMedium)
-                        Text("Ελεύθερα: $free / ${desks.size}")
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Pill(Green, "$free ελεύθερες")
+                            Pill(Red, "$occupied πιασμένες")
+                        }
                         RoomMap(data!!)
-                        Text("CO₂: ${data!!["co2_iaq1"]?.firstOrNull()?.value} ppm")
+                    }
+                }
+
+                // Κάρτα 2: Ποιότητα αέρα
+                Card(shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text("Ποιότητα αέρα", style = MaterialTheme.typography.titleMedium)
+                        Row(Modifier.fillMaxWidth()) {
+                            Metric("CO₂ ppm", co2?.let { "%.0f".format(it) } ?: "–", Modifier.weight(1f))
+                            Metric("°C", temp?.let { "%.1f".format(it) } ?: "–", Modifier.weight(1f))
+                            Metric("% υγρασία", hum?.let { "%.0f".format(it) } ?: "–", Modifier.weight(1f))
+                        }
+                        Text(
+                            "Μέσος όρος 2 αισθητήρων",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
         }
     }
+}
+private fun avg(data: Map<String, List<Reading>>, a: String, b: String): Double? {
+    val values = listOfNotNull(
+        data[a]?.firstOrNull()?.value as? Double,
+        data[b]?.firstOrNull()?.value as? Double
+    )
+    return if (values.isEmpty()) null else values.average()
 }
