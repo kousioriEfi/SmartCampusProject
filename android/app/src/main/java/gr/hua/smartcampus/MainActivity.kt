@@ -59,7 +59,14 @@ fun NowScreen(modifier: Modifier = Modifier) {
         when {
             error != null -> Text("Σφάλμα: $error")
             data == null -> Text("Φόρτωση...")
-            else -> Text("CO₂: ${data!!["co2_iaq1"]?.firstOrNull()?.value} ppm")
+            else -> {
+                val desks = data!!.filterKeys { it.startsWith("occupancy_desk") }
+                val free = desks.count { it.value.firstOrNull()?.value == 0.0 }
+
+                Text("Ελεύθερα: $free / ${desks.size}")
+                RoomMap(data!!)
+                Text("CO₂: ${data!!["co2_iaq1"]?.firstOrNull()?.value} ppm")
+            }
         }
     }
 }
