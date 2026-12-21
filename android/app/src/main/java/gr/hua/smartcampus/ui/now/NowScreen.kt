@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import gr.hua.smartcampus.data.ApiClient
 import gr.hua.smartcampus.data.Reading
+import gr.hua.smartcampus.ui.components.Banner
 import gr.hua.smartcampus.ui.components.Metric
 import gr.hua.smartcampus.ui.components.Pill
 import kotlinx.coroutines.delay
@@ -67,6 +68,18 @@ fun NowScreen(modifier: Modifier = Modifier.Companion) {
                 val temp = avg(data!!, "temperature_iaq1", "temperature_iaq2")
                 val hum = avg(data!!, "humidity_iaq1", "humidity_iaq2")
 
+                val unsafe = data!!["air_unsafe"]?.firstOrNull()?.value == true
+                val pm = (data!!["pm_level"]?.firstOrNull()?.value as? Double)?.toInt() ?: 0
+
+                if (unsafe) {
+                    Banner(Red, "Η αίθουσα δεν συνιστάται", "Υψηλά επίπεδα TVOC την τελευταία ώρα.")
+                }
+                if (pm == 1) {
+                    Banner(Yellow, "Αυξημένα σωματίδια", "Τα σωματίδια (PM) είναι πάνω από το πρώτο όριο.")
+                }
+                if (pm == 2) {
+                    Banner(Red, "Υψηλά σωματίδια", "Τα σωματίδια (PM) είναι πάνω από το υψηλό όριο.")
+                }
                 // Κάρτα 1: Θέσεις
                 Card(shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(
