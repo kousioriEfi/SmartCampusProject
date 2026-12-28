@@ -1,5 +1,6 @@
 package gr.hua.smartcampus.ui.besthours
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,10 +35,12 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
             val weight2 = data!!.weight_avg_co2
             val weight3 = data!!.weight_avg_occupancy
             val weight4 = data!!.weight_min_over_1000
-            Text(
-                "Δευτέρα 12:00: ${pressureIndex(data!!, "0_12")}",
-                modifier = modifier.padding(16.dp)
-            )
+            Column(modifier = modifier.padding(16.dp)) {
+                for (hour in 9..20) {
+                    val index = pressureIndex(data!!, "0_$hour")
+                    Text("${pressureColor(index)} Δευτέρα $hour:00: ${"%.2f".format(index)}")
+                }
+            }
 
         }
 
@@ -61,4 +64,11 @@ fun pressureIndex(usual: Usual, key: String): Double {
             usual.weight_min_over_1000 * n1000 +
             usual.weight_avg_co2 * nCo2 +
             usual.weight_avg_occupancy * nOcc
+}
+fun pressureColor(index: Double): String {
+    return when {
+        index < 0.33 -> "🟢"
+        index < 0.66 -> "🟡"
+        else -> "\uD83D\uDD34"
+    }
 }
