@@ -53,8 +53,8 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
         }
     }
     when {
-        error != null -> Text("Σφάλμα: $error")
-        data == null -> Text("Φόρτωση...")
+        error != null -> Text("Σφάλμα: $error", modifier = modifier.padding(16.dp))
+        data == null -> Text("Φόρτωση...", modifier = modifier.padding(16.dp))
         else -> {
             val weight1 = data!!.weight_min_over_80
             val weight2 = data!!.weight_avg_co2
@@ -114,6 +114,12 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
                                 )
                             }
                         }
+                        Text(
+                            "Με βάση τις τελευταίες 4 εβδομάδες",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.8f),
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
                     }
                 }
                 Card(
@@ -130,6 +136,11 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
                             val index = pressureIndex(data!!, "${selectedDay}_$hour")
                             HourRow(hour, index)
                         }
+                        Text(
+                            "Όσο πιο γεμάτη η μπάρα, τόσο πιο πιεσμένη είναι συνήθως η αίθουσα. Υπολογίζεται από τις πιασμένες θέσεις και το CO₂.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
