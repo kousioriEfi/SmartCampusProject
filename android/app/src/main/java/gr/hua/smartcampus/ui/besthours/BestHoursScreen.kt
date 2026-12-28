@@ -37,14 +37,31 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
-
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 @Composable
 fun BestHoursScreen(modifier: Modifier = Modifier) {
     var data by remember { mutableStateOf<Usual?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var selectedDay by remember { mutableStateOf(0) }
     var usePersonal by remember { mutableStateOf(false) }
-
+    var showEditor by remember { mutableStateOf(false) }
+    var bothers by remember { mutableStateOf(setOf<String>()) }
+    var priorities by remember {
+        mutableStateOf(
+            listOf(
+                "Να βρίσκω εύκολα θέση",
+                "Να μη γίνεται βαρύς ο αέρας",
+                "Να έχει γενικά καθαρό αέρα",
+                "Να έχει λίγο κόσμο"
+            )
+        )
+    }
     LaunchedEffect(Unit) {
         try {
             data = ApiClient.api.getUsual()
@@ -65,10 +82,20 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
                 occupancy = data!!.weight_avg_occupancy
 
             )
-            val personalWeights = Weights(over80 = 0.1, over1000 = 0.3, co2 = 0.4, occupancy = 0.2)
+            val points = listOf(0.4, 0.3, 0.2, 0.1)
+            val personalWeights = Weights(
+                over80 = points[priorities.indexOf("Να βρίσκω εύκολα θέση")],
+                over1000 = points[priorities.indexOf("Να μη γίνεται βαρύς ο αέρας")],
+                co2 = points[priorities.indexOf("Να έχει γενικά καθαρό αέρα")],
+                occupancy = points[priorities.indexOf("Να έχει λίγο κόσμο")]
+            )
             val weights = if (usePersonal) personalWeights else defaultWeights
             val days = listOf("Δευ", "Τρι", "Τετ", "Πεμ", "Παρ")
-            val goodHours = (9..20).filter { hour -> pressureIndex(data!!, "${selectedDay}_$hour", weights) < 0.33 }
+            val goodHours = (9..20).filter { hour ->
+                val key = "${selectedDay}_$hour"
+                pressureIndex(data!!, key, weights) < 0.33 &&
+                        !(usePersonal && bothersMe(data!!, key, bothers))
+            }
             Column(
                 modifier = modifier
                     .fillMaxSize()
@@ -104,6 +131,7 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("Οι προτιμήσεις μου", modifier = Modifier.weight(1f))
+                        TextButton(onClick = { showEditor = true }) { Text("Αλλαγή") }
                         Switch(checked = usePersonal, onCheckedChange = { usePersonal = it })
                     }
                 }
@@ -162,6 +190,68 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
                         )
                     }
                 }
+            }
+            if (showEditor) {
+                AlertDialog(
+                    onDismissRequest = { showEditor = false },
+                    containerColor = Color.White,
+                    title = { Text("Οι προτιμήσεις μου") },
+                    text = {
+                        Column(
+                            modifier = Modifier.verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text("Τι σε νοιάζει περισσότερο;", fontWeight = FontWeight.Bold)
+                            priorities.forEachIndexed { i, item ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(Color(0xFFF1F5FD))
+                                        .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        "${i + 1}. $item",
+                                        modifier = Modifier.weight(1f),
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    FilledTonalIconButton(
+                                        enabled = i > 0,
+                                        onClick = { priorities = moveUp(priorities, i) }
+                                    ) {
+                                        Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Πιο πάνω")
+                                    }
+                                    FilledTonalIconButton(
+                                        enabled = i < priorities.size - 1,
+                                        onClick = { priorities = moveUp(priorities, i + 1) }
+                                    ) {
+                                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Πιο κάτω")
+                                    }
+                                }
+                            }
+
+                            Text("Τι σε ενοχλεί;", fontWeight = FontWeight.Bold)
+                            listOf("Ζέστη", "Κρύο", "Υγρασία", "Ξηρότητα").chunked(2).forEach { pair ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    pair.forEach { item ->
+                                        FilterChip(
+                                            modifier = Modifier.weight(1f),
+                                            selected = item in bothers,
+                                            onClick = {
+                                                bothers = if (item in bothers) bothers - item else bothers + item
+                                            },
+                                            label = { Text(item) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showEditor = false }) { Text("Έτοιμο") }
+                    }
+                )
             }
 
         }
@@ -248,4 +338,18 @@ fun hourRanges(hours: List<Int>): List<String> {
         }
     }
     return ranges
+}
+fun moveUp(list: List<String>, i: Int): List<String> {
+    val copy = list.toMutableList()
+    val item = copy.removeAt(i)
+    copy.add(i - 1, item)
+    return copy
+}
+fun bothersMe(usual: Usual, key: String, bothers: Set<String>): Boolean {
+    val temp = usual.profile_avg_temperature[key] ?: return false
+    val humidity = usual.profile_avg_humidity[key] ?: return false
+    return ("Ζέστη" in bothers && temp > 24.0) ||
+            ("Κρύο" in bothers && temp < 18.0) ||
+            ("Υγρασία" in bothers && humidity > 60.0) ||
+            ("Ξηρότητα" in bothers && humidity < 30.0)
 }
