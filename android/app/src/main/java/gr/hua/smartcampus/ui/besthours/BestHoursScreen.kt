@@ -94,7 +94,7 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
             val goodHours = (9..20).filter { hour ->
                 val key = "${selectedDay}_$hour"
                 pressureIndex(data!!, key, weights) < 0.33 &&
-                        !(usePersonal && bothersMe(data!!, key, bothers))
+                    !(usePersonal && botherReason(data!!, key, bothers) != null)
             }
             Column(
                 modifier = modifier
@@ -180,8 +180,10 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
                     ) {
                         Text("Πίεση ανά ώρα", style = MaterialTheme.typography.titleMedium)
                         for (hour in 9..20) {
-                            val index = pressureIndex(data!!, "${selectedDay}_$hour", weights)
-                            HourRow(hour, index)
+                            val key = "${selectedDay}_$hour"
+                            val index = pressureIndex(data!!, key, weights)
+                            val reason = if (usePersonal) botherReason(data!!, key, bothers) else null
+                            HourRow(hour, index, reason)
                         }
                         Text(
                             "Όσο πιο γεμάτη η μπάρα, τόσο πιο πιεσμένη είναι συνήθως η αίθουσα. Υπολογίζεται από τις πιασμένες θέσεις και το CO₂.",
@@ -300,7 +302,7 @@ fun pressureLabel(index: Double): String {
 }
 
 @Composable
-fun HourRow(hour: Int, index: Double) {
+fun HourRow(hour: Int, index: Double, reason: String?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("$hour:00", modifier = Modifier.width(56.dp))
         Box(
@@ -315,11 +317,11 @@ fun HourRow(hour: Int, index: Double) {
                     .fillMaxHeight()
                     .fillMaxWidth(index.toFloat().coerceIn(0.04f, 1f))
                     .clip(RoundedCornerShape(5.dp))
-                    .background(pressureColor(index))
+                    .background(if (reason != null) Color(0xFFB0BAC9) else pressureColor(index))
             )
         }
         Text(
-            pressureLabel(index),
+            reason ?: pressureLabel(index),
             modifier = Modifier.width(84.dp),
             textAlign = TextAlign.End,
             style = MaterialTheme.typography.bodySmall
@@ -345,11 +347,14 @@ fun moveUp(list: List<String>, i: Int): List<String> {
     copy.add(i - 1, item)
     return copy
 }
-fun bothersMe(usual: Usual, key: String, bothers: Set<String>): Boolean {
-    val temp = usual.profile_avg_temperature[key] ?: return false
-    val humidity = usual.profile_avg_humidity[key] ?: return false
-    return ("Ζέστη" in bothers && temp > 24.0) ||
-            ("Κρύο" in bothers && temp < 18.0) ||
-            ("Υγρασία" in bothers && humidity > 60.0) ||
-            ("Ξηρότητα" in bothers && humidity < 30.0)
+fun botherReason(usual: Usual, key: String, bothers: Set<String>): String? {
+    val temp = usual.profile_avg_temperature[key] ?: return null
+    val humidity = usual.profile_avg_humidity[key] ?: return null
+    return when {
+        "Ζέστη" in bothers && temp > 24.0 -> "Ζέστη"
+        "Κρύο" in bothers && temp < 18.0 -> "Κρύο"
+        "Υγρασία" in bothers && humidity > 60.0 -> "Υγρασία"
+        "Ξηρότητα" in bothers && humidity < 30.0 -> "Ξηρότητα"
+        else -> null
+    }
 }
