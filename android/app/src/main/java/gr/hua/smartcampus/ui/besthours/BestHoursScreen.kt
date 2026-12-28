@@ -31,6 +31,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Switch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -42,6 +43,7 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
     var data by remember { mutableStateOf<Usual?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var selectedDay by remember { mutableStateOf(0) }
+    var usePersonal by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         try {
@@ -56,13 +58,17 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
         error != null -> Text("Σφάλμα: $error", modifier = modifier.padding(16.dp))
         data == null -> Text("Φόρτωση...", modifier = modifier.padding(16.dp))
         else -> {
-            val weight1 = data!!.weight_min_over_80
-            val weight2 = data!!.weight_avg_co2
-            val weight3 = data!!.weight_avg_occupancy
-            val weight4 = data!!.weight_min_over_1000
-            val days = listOf("Δευ", "Τρι", "Τετ", "Πεμ", "Παρ")
-            val goodHours = (9..20).filter { hour -> pressureIndex(data!!, "${selectedDay}_$hour") < 0.33 }
+            val defaultWeights = Weights(
+                over80 = data!!.weight_min_over_80,
+                over1000 = data!!.weight_min_over_1000,
+                co2 = data!!.weight_avg_co2,
+                occupancy = data!!.weight_avg_occupancy
 
+            )
+            val personalWeights = Weights(over80 = 0.1, over1000 = 0.3, co2 = 0.4, occupancy = 0.2)
+            val weights = if (usePersonal) personalWeights else defaultWeights
+            val days = listOf("Δευ", "Τρι", "Τετ", "Πεμ", "Παρ")
+            val goodHours = (9..20).filter { hour -> pressureIndex(data!!, "${selectedDay}_$hour", weights) < 0.33 }
             Column(
                 modifier = modifier
                     .fillMaxSize()
@@ -86,6 +92,19 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
                             border = null,
                             colors = FilterChipDefaults.filterChipColors(containerColor = Color.White),
                         )
+                    }
+                }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Οι προτιμήσεις μου", modifier = Modifier.weight(1f))
+                        Switch(checked = usePersonal, onCheckedChange = { usePersonal = it })
                     }
                 }
                 Card(
@@ -133,7 +152,7 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
                     ) {
                         Text("Πίεση ανά ώρα", style = MaterialTheme.typography.titleMedium)
                         for (hour in 9..20) {
-                            val index = pressureIndex(data!!, "${selectedDay}_$hour")
+                            val index = pressureIndex(data!!, "${selectedDay}_$hour", weights)
                             HourRow(hour, index)
                         }
                         Text(
@@ -149,7 +168,13 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
 
     }
 }
-fun pressureIndex(usual: Usual, key: String): Double {
+data class Weights(
+    val over80: Double,
+    val over1000: Double,
+    val co2: Double,
+    val occupancy: Double
+)
+fun pressureIndex(usual: Usual, key: String, weights: Weights): Double {
     // 1. Τα 4 υλικά για αυτή τη μέρα+ώρα
     val over80 = usual.profile_min_over_80[key] ?: 0.0
     val over1000 = usual.profile_min_over_1000[key] ?: 0.0
@@ -163,10 +188,10 @@ fun pressureIndex(usual: Usual, key: String): Double {
     val nOcc = occupancy
 
     // 3. Βάρη × υλικά, άθροισμα
-    return usual.weight_min_over_80 * n80 +
-            usual.weight_min_over_1000 * n1000 +
-            usual.weight_avg_co2 * nCo2 +
-            usual.weight_avg_occupancy * nOcc
+    return weights.over80 * n80 +
+            weights.over1000 * n1000 +
+            weights.co2 * nCo2 +
+            weights.occupancy * nOcc
 }
 fun pressureColor(index: Double): Color {
     return when {
