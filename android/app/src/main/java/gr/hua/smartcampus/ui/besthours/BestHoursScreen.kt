@@ -44,22 +44,30 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
 @Composable
 fun BestHoursScreen(modifier: Modifier = Modifier) {
     var data by remember { mutableStateOf<Usual?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var selectedDay by remember { mutableStateOf(0) }
-    var usePersonal by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("preferences", Context.MODE_PRIVATE) }
+    val defaultPriorities = listOf(
+        "Να βρίσκω εύκολα θέση",
+        "Να μη γίνεται βαρύς ο αέρας",
+        "Να έχει γενικά καθαρό αέρα",
+        "Να έχει λίγο κόσμο"
+    )
     var showEditor by remember { mutableStateOf(false) }
-    var bothers by remember { mutableStateOf(setOf<String>()) }
+    var usePersonal by remember { mutableStateOf(prefs.getBoolean("use_personal", false)) }
+    var bothers by remember {
+        mutableStateOf(prefs.getStringSet("bothers", emptySet())!!.toSet())
+    }
     var priorities by remember {
+        val saved = prefs.getString("priorities", null)?.split("|")
         mutableStateOf(
-            listOf(
-                "Να βρίσκω εύκολα θέση",
-                "Να μη γίνεται βαρύς ο αέρας",
-                "Να έχει γενικά καθαρό αέρα",
-                "Να έχει λίγο κόσμο"
-            )
+            if (saved != null && saved.toSet() == defaultPriorities.toSet()) saved else defaultPriorities
         )
     }
     LaunchedEffect(Unit) {
@@ -70,6 +78,13 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
         } catch (e: Exception) {
             error = e.message
         }
+    }
+    LaunchedEffect(usePersonal, bothers, priorities) {
+        prefs.edit()
+            .putBoolean("use_personal", usePersonal)
+            .putStringSet("bothers", bothers)
+            .putString("priorities", priorities.joinToString("|"))
+            .apply()
     }
     when {
         error != null -> Text("Σφάλμα: $error", modifier = modifier.padding(16.dp))
