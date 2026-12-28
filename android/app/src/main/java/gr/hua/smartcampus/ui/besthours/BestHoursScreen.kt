@@ -1,6 +1,8 @@
 package gr.hua.smartcampus.ui.besthours
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -20,12 +22,21 @@ import androidx.compose.ui.unit.dp
 import gr.hua.smartcampus.data.ApiClient
 import gr.hua.smartcampus.data.Usual
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+
 @Composable
 fun BestHoursScreen(modifier: Modifier = Modifier) {
     var data by remember { mutableStateOf<Usual?>(null) }
@@ -50,6 +61,7 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
             val weight3 = data!!.weight_avg_occupancy
             val weight4 = data!!.weight_min_over_1000
             val days = listOf("Δευ", "Τρι", "Τετ", "Πεμ", "Παρ")
+            val goodHours = (9..20).filter { hour -> pressureIndex(data!!, "${selectedDay}_$hour") < 0.33 }
 
             Column(
                 modifier = modifier
@@ -67,13 +79,43 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     days.forEachIndexed { i, day ->
                         FilterChip(
+                            modifier = Modifier.weight(1f),
                             selected = selectedDay == i,
                             onClick = { selectedDay = i },
-                            label = { Text(day) }
+                            label = { Text(day, Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
+                            border = null,
+                            colors = FilterChipDefaults.filterChipColors(containerColor = Color.White),
                         )
                     }
                 }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    Column( modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Brush.linearGradient(listOf(Color(0xFF2D8CFF), Color(0xFF1565C0))))
+                            .padding(20.dp))
+                    {
+                        Text("Πιο άνετες ώρες", style = MaterialTheme.typography.bodyMedium)
 
+                        if (goodHours.isEmpty()) {
+                            Text("Δεν υπάρχει άνετη ώρα αυτή τη μέρα")
+                        } else {
+                            for (range in hourRanges(goodHours)) {
+                                Text(
+                                    range,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+                }
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -83,9 +125,10 @@ fun BestHoursScreen(modifier: Modifier = Modifier) {
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        Text("Πίεση ανά ώρα", style = MaterialTheme.typography.titleMedium)
                         for (hour in 9..20) {
                             val index = pressureIndex(data!!, "${selectedDay}_$hour")
-                            Text("${pressureColor(index)}  $hour:00   ${"%.2f".format(index)}")
+                            HourRow(hour, index)
                         }
                     }
                 }
@@ -114,10 +157,59 @@ fun pressureIndex(usual: Usual, key: String): Double {
             usual.weight_avg_co2 * nCo2 +
             usual.weight_avg_occupancy * nOcc
 }
-fun pressureColor(index: Double): String {
+fun pressureColor(index: Double): Color {
     return when {
-        index < 0.33 -> "🟢"
-        index < 0.66 -> "🟡"
-        else -> "\uD83D\uDD34"
+        index < 0.33 -> Color(0xFF43B581)
+        index < 0.66 -> Color(0xFFF5B83D)
+        else -> Color(0xFFE5575B)
     }
+}
+
+fun pressureLabel(index: Double): String {
+    return when {
+        index < 0.33 -> "Άνετα"
+        index < 0.66 -> "Μέτρια"
+        else -> "Πιεσμένα"
+    }
+}
+
+@Composable
+fun HourRow(hour: Int, index: Double) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("$hour:00", modifier = Modifier.width(56.dp))
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(10.dp)
+                .clip(RoundedCornerShape(5.dp))
+                .background(Color(0xFFEDF1F7))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(index.toFloat().coerceIn(0.04f, 1f))
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(pressureColor(index))
+            )
+        }
+        Text(
+            pressureLabel(index),
+            modifier = Modifier.width(84.dp),
+            textAlign = TextAlign.End,
+            style = MaterialTheme.typography.bodySmall
+        )
+    }
+}
+fun hourRanges(hours: List<Int>): List<String> {
+    val ranges = mutableListOf<String>()
+    var start = 0
+    for (hour in hours) {
+        if ((hour - 1) !in hours) {
+            start = hour
+        }
+        if ((hour + 1) !in hours) {
+            ranges.add("$start:00–${hour + 1}:00")
+        }
+    }
+    return ranges
 }
